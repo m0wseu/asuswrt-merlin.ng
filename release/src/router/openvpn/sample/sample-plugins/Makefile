@@ -219,7 +219,7 @@ OPENSSL_CFLAGS =
 OPENSSL_LIBS = -lssl -lcrypto 
 OPENVPN_VERSION_MAJOR = 2
 OPENVPN_VERSION_MINOR = 7
-OPENVPN_VERSION_PATCH = .9
+OPENVPN_VERSION_PATCH = .10
 OPTIONAL_CRYPTO_CFLAGS =  
 OPTIONAL_CRYPTO_LIBS =  -lssl -lcrypto 
 OPTIONAL_DL_LIBS = -ldl
@@ -246,10 +246,24 @@ P11TOOL =
 PACKAGE = openvpn
 PACKAGE_BUGREPORT = openvpn-users@lists.sourceforge.net
 PACKAGE_NAME = OpenVPN
+<<<<<<< HEAD
 PACKAGE_STRING = OpenVPN 2.7.9
 PACKAGE_TARNAME = openvpn
 PACKAGE_URL = 
 PACKAGE_VERSION = 2.7.9
+=======
+<<<<<<< HEAD
+PACKAGE_STRING = OpenVPN 2.7.8
+PACKAGE_TARNAME = openvpn
+PACKAGE_URL = 
+PACKAGE_VERSION = 2.7.8
+=======
+PACKAGE_STRING = OpenVPN 2.7.10
+PACKAGE_TARNAME = openvpn
+PACKAGE_URL = 
+PACKAGE_VERSION = 2.7.10
+>>>>>>> 7e93b22db9 (openvpn: update to 2.7.10)
+>>>>>>> 77e606ca40 (openvpn: update to 2.7.10)
 PATH_SEPARATOR = :
 PKCS11_HELPER_CFLAGS = 
 PKCS11_HELPER_LIBS = 
@@ -282,7 +296,15 @@ TAP_WIN_MIN_MINOR = 9
 TEST_CFLAGS =       -I$(top_srcdir)/include 
 TEST_LDFLAGS =  -lssl -lcrypto   -lcap-ng    -lcmocka 
 TMPFILES_DIR = 
+<<<<<<< HEAD
 VERSION = 2.7.9
+=======
+<<<<<<< HEAD
+VERSION = 2.7.8
+=======
+VERSION = 2.7.10
+>>>>>>> 7e93b22db9 (openvpn: update to 2.7.10)
+>>>>>>> 77e606ca40 (openvpn: update to 2.7.10)
 WINDMC = no
 WOLFSSL_CFLAGS = 
 WOLFSSL_INCLUDEDIR = 

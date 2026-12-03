@@ -3,12 +3,20 @@ define([PRODUCT_NAME], [OpenVPN])
 define([PRODUCT_TARNAME], [openvpn])
 define([PRODUCT_VERSION_MAJOR], [2])
 define([PRODUCT_VERSION_MINOR], [7])
-define([PRODUCT_VERSION_PATCH], [.9])
+define([PRODUCT_VERSION_PATCH], [.10])
 m4_append([PRODUCT_VERSION], [PRODUCT_VERSION_MAJOR])
 m4_append([PRODUCT_VERSION], [PRODUCT_VERSION_MINOR], [[.]])
 m4_append([PRODUCT_VERSION], [PRODUCT_VERSION_PATCH], [[]])
 define([PRODUCT_BUGREPORT], [openvpn-users@lists.sourceforge.net])
+<<<<<<< HEAD
 define([PRODUCT_VERSION_RESOURCE], [2,7,9,0])
+=======
+<<<<<<< HEAD
+define([PRODUCT_VERSION_RESOURCE], [2,7,8,0])
+=======
+define([PRODUCT_VERSION_RESOURCE], [2,7,10,0])
+>>>>>>> 7e93b22db9 (openvpn: update to 2.7.10)
+>>>>>>> 77e606ca40 (openvpn: update to 2.7.10)
 dnl define the TAP version
 define([PRODUCT_TAP_WIN_COMPONENT_ID], [tap0901])
 define([PRODUCT_TAP_WIN_MIN_MAJOR], [9])
