@@ -11,10 +11,12 @@
 <link rel="stylesheet" type="text/css" href="index_style.css"> 
 <link rel="stylesheet" type="text/css" href="form_style.css">
 <script type="text/javascript" src="/js/jquery.js"></script>
+<script type="text/javascript" src="/js/httpApi.js"></script>
 <script language="JavaScript" type="text/javascript" src="/state.js"></script>
 <script language="JavaScript" type="text/javascript" src="/popup.js"></script>
 <script language="JavaScript" type="text/javascript" src="/general.js"></script>
 <script language="JavaScript" type="text/javascript" src="/help.js"></script>
+<script type="text/javascript" src="/client_function.js"></script>
 <script>
 <% get_vserver_array(); %>
 <% get_upnp_array(); %>
@@ -23,6 +25,20 @@ function initial() {
 	show_menu();
 	show_vserver();
 	show_upnp();
+}
+
+
+function redirect_cell(ip) {
+	var clientObj = (ip != "") ? clientFromIP(ip) : 0;
+	var name = "";
+
+	if (clientObj)
+		name = (clientObj.nickName == "") ? clientObj.name : clientObj.nickName;
+
+	if (name == "")
+		return '<td>' + ip + '</td>';
+
+	return '<td title="' + ip + '">' + htmlEnDeCode.htmlEncode(name) + '</td>';
 }
 
 
@@ -40,8 +56,29 @@ function show_upnp() {
 	code += '<th width="42%">Description</th>';
 	code += '</tr>';
 
-	if ("<% nvram_get("wan_upnp_enable"); %>" == "0") {
-		code += '<tr><td colspan="6"><span>Service is currently disabled. Can be enabled <a href="Advanced_WAN_Content.asp" style="text-decoration: underline;">here</a>.</span></td></tr>';
+
+	if (upnparray.length > 1) {
+		for (i = 0; i < upnparray.length-1; ++i) {
+			line = upnparray[i];
+
+			code += '<tr>';
+			code += '<td>' + line[0] + '</td>';
+			code += '<td>' + line[1] + '</td>';
+			code += redirect_cell(line[2]);
+			code += '<td>' + line[3] + '</td>';
+
+			if (line[4] != 0) {
+				Hours = Math.floor((line[4] / 3600));
+				Minutes = Math.floor(line[4] % 3600 / 60);
+				Seconds = Math.floor(line[4] % 60);
+				code += '<td>' + Hours + "h " + Minutes + "m "+ Seconds + "s" + '</td>';
+			} else {
+				code += '<td>' + 'N/A' + '</td>';
+			}
+
+			code += '<td>' + line[5].shorter(45) + '</td>';
+			code += '</tr>';
+		}
 	} else {
 		if (upnparray.length > 1) {
 			for (i = 0; i < upnparray.length-1; ++i) {
@@ -95,7 +132,7 @@ function show_vserver() {
 			code += '<td>' + line[0] + '</td>';
 			code += '<td>' + line[2] + '</td>';
 			code += '<td>' + line[3] + '</td>';
-			code += '<td>' + line[4] + '</td>';
+			code += redirect_cell(line[4]);
 			code += '<td>' + line[5] + '</td>';
 			code += '<td>' + line[6] + '</td>';
 			code += '</tr>';
