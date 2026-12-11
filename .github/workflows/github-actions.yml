@@ -484,3 +484,4 @@ jobs:
               git commit -m "Updating Notes and manifest to version:${MAJOR_VER} ${MINOR_VER} [SKIP_CI]"
               git push origin "HEAD:${DEFAULT_BRANCH}"
             fi
+
