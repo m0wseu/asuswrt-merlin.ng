@@ -421,7 +421,7 @@ int route_del(char *name, int metric, char *dst, char *gateway, char *genmask)
 
 int route_exist(const char *name, int metric, const char *dst, const char *gateway, const char *mask)
 {
-	FILE *fp = fopen("/proc/net/route", "r");
+	FILE *fp;
 	in_addr_t addr_dst, addr_gate, addr_mask;
 	in_addr_t rtr_dst, rtr_gate, rtr_mask;
 	int rtr_metric;
@@ -431,20 +431,21 @@ int route_exist(const char *name, int metric, const char *dst, const char *gatew
 
 	if (!name || !dst || !gateway || !mask)
 		return -1;
-	if (inet_pton(AF_INET, dst, &addr_dst) < 0
-	 || inet_pton(AF_INET, gateway, &addr_gate) < 0
-	 || inet_pton(AF_INET, mask, &addr_mask) < 0)
+	if (inet_pton(AF_INET, dst, &addr_dst) <= 0
+	 || inet_pton(AF_INET, gateway, &addr_gate) <= 0
+	 || inet_pton(AF_INET, mask, &addr_mask) <= 0)
 		return -1;
 
+	fp = fopen("/proc/net/route", "r");
 	if(fp) {
 		while(fgets(buf, sizeof(buf), fp)) {
 			if(!strncmp(buf, "Iface", 5))
 				continue;
 
-			i = sscanf(buf, "%s %x %x %*s %*s %*s %d %x",
+			i = sscanf(buf, "%15s %x %x %*s %*s %*s %d %x",
 					iface, &rtr_dst, &rtr_gate, &rtr_metric, &rtr_mask);
-			if (i != 4)
-				break;
+			if (i != 5)
+				continue;
 
 			if( !strcmp(name, iface) && rtr_metric == metric && addr_dst == rtr_dst
 			 && addr_gate == rtr_gate && addr_mask == rtr_mask) {

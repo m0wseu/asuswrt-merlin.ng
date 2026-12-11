@@ -2285,8 +2285,8 @@ static inline int is_tcode_country(char *cc)
 	return __is_tcode_country(nvram_safe_get("territory_code"), cc);
 }
 #else
-static inline int __is_tcode_country(char __attribute__((unused)) *tcode, char __attribute__((unused) *cc) { return 0; }
-static inline int is_tcode_country(char __attribute__((unused) *cc) { return 0; }
+static inline int __is_tcode_country(char __attribute__((unused)) *tcode, char __attribute__((unused)) *cc) { return 0; }
+static inline int is_tcode_country(char __attribute__((unused)) *cc) { return 0; }
 #endif
 
 extern int init_gpio(void);
@@ -3002,6 +3002,7 @@ extern const char *find_word(const char *buffer, const char *word);
 extern int remove_word(char *buffer, const char *word);
 extern void trim_space(char *str);
 extern void replace_char(char *str, char find, char replace);
+extern void replace_chars(char *str, const char *chars, char replace);
 extern int str_escape_quotes(const char *output, const char *input, int outsize);
 extern void toLowerCase(char *str);
 extern void toUpperCase(char *str);

@@ -1423,6 +1423,27 @@ void repeater_filter_setting(int mode){
 #endif
 #endif
 
+/*
+ * iptables only accepts port ranges written as "start:end", but the web UI
+ * accepts and saves "start-end" or "start~end" as well. A single such entry
+ * makes iptables-restore reject the whole table (e.g. no MASQUERADE and no
+ * port forwards at all), so normalize the port list in place before use.
+ */
+static void normalize_port_list(char *port)
+{
+	char *src, *dst;
+
+	if (!port)
+		return;
+
+	for (src = dst = port; *src; src++) {
+		if (*src == ' ' || *src == '\t')
+			continue;
+		*dst++ = (*src == '-' || *src == '~') ? ':' : *src;
+	}
+	*dst = '\0';
+}
+
 void write_port_forwarding(FILE *fp, char *config, char *lan_ip, char *lan_if)
 {
 	char *proto, *protono, *port, *lport, *srcip, *dstip, *desc;
@@ -1493,6 +1514,7 @@ void write_port_forwarding(FILE *fp, char *config, char *lan_ip, char *lan_if)
 
 			// Handle port1,port2,port3 format
 			portp = portv = strdup(port);
+			normalize_port_list(portv);
 			while (portv && (c = strsep(&portp, ",")) != NULL) {
 				if (lport && *lport)
 					snprintf(dstips, sizeof(dstips), "--to-destination %s:%s", dstip, lport);
@@ -1572,6 +1594,7 @@ void write_port_forwarding(FILE *fp, char *config, char *lan_ip, char *lan_if)
 
 					// Handle port1,port2,port3 format
 					portp = portv = strdup(port);
+					normalize_port_list(portv);
 					while (portv && (c = strsep(&portp, ",")) != NULL) {
 						if (lport && *lport)
 							snprintf(dstips, sizeof(dstips), "--to-destination %s:%s", dstip, lport);
@@ -1629,6 +1652,7 @@ void write_port_forwarding(FILE *fp, char *config, char *lan_ip, char *lan_if)
 
 				// Handle port1,port2,port3 format
 				portp = portv = strdup(port);
+				normalize_port_list(portv);
 				while (portv && (c = strsep(&portp, ",")) != NULL) {
 					if (lport && *lport)
 						snprintf(dstips, sizeof(dstips), "--to-destination %s:%s", dstip, lport);
@@ -1801,6 +1825,7 @@ void nat_setting(char *wan_if, char *wan_ip, char *wanx_if, char *wanx_ip, char 
 						*ptr = ':';
 					fprintf(fp, "-A MAPE -p %s --dport %s -j RETURN\n", proto, item);
 				}
+				free(nv);
 				fprintf(fp, "-A MAPE -p %s -j DNAT --to-destination %s\n", proto, "169.254.7.7");
 			}
 			fprintf(fp, "-A MAPE -p icmp -j DNAT --to-destination %s\n", "169.254.7.7");
@@ -2103,14 +2128,15 @@ void nat_setting(char *wan_if, char *wan_ip, char *wanx_if, char *wanx_ip, char 
 
 #ifdef RTCONFIG_TOR
 	 if(nvram_match("Tor_enable", "1")){
-		nv = strdup(nvram_safe_get("Tor_redir_list"));
-		if (strlen(nv) == 0) {
+		char *nvp;
+		nv = nvp = strdup(nvram_safe_get("Tor_redir_list"));
+		if (nv && strlen(nv) == 0) {
 		fprintf(fp, "-I PREROUTING -i %s -p udp --dport 53 -j REDIRECT --to-ports %s\n", lan_if, nvram_safe_get("Tor_dnsport"));
 		fprintf(fp, "-I PREROUTING -i %s -p udp --dport 123 -j REDIRECT --to-ports 123\n", lan_if); // requires an NTP server
 		fprintf(fp, "-I PREROUTING -i %s -p tcp --syn ! -d %s -j REDIRECT --to-ports %s\n", lan_if, lan_class, nvram_safe_get("Tor_transport"));
 		}
 		else{
-			while ((b = strsep(&nv, "<")) != NULL) {
+			while ((b = strsep(&nvp, "<")) != NULL) {
 				if (strlen(b)==0) continue;
 				memset(addr_new, 0, sizeof(addr_new));
 				addr_type = addr_type_parse(b, addr_new, sizeof(addr_new));
@@ -2130,8 +2156,8 @@ void nat_setting(char *wan_if, char *wan_ip, char *wanx_if, char *wanx_ip, char 
 					fprintf(fp, "-I PREROUTING -i %s -p tcp --syn ! -d %s -m iprange --src-range %s -j REDIRECT --to-ports %s\n", lan_if, lan_class, addr_new, nvram_safe_get("Tor_transport"));
 				}
 			}
-			free(nv);
 		}
+		free(nv);
 	}
 #endif
 
@@ -2624,14 +2650,15 @@ void nat_setting2(char *lan_if, char *lan_ip, char *logaccept, char *logdrop)	//
 
 #ifdef RTCONFIG_TOR
 	 if(nvram_match("Tor_enable", "1")){
-		nv = strdup(nvram_safe_get("Tor_redir_list"));
-		if (strlen(nv) == 0) {
+		char *nvp;
+		nv = nvp = strdup(nvram_safe_get("Tor_redir_list"));
+		if (nv && strlen(nv) == 0) {
 			fprintf(fp, "-I PREROUTING -i %s -p udp --dport 53 -j REDIRECT --to-ports %s\n", lan_if, nvram_safe_get("Tor_dnsport"));
 			fprintf(fp, "-I PREROUTING -i %s -p udp --dport 123 -j REDIRECT --to-ports 123\n", lan_if); // requires an NTP server
 			fprintf(fp, "-I PREROUTING -i %s -p tcp --syn ! -d %s -j REDIRECT --to-ports %s\n", lan_if, lan_class, nvram_safe_get("Tor_transport"));
 		}
 		else{
-			while ((b = strsep(&nv, "<")) != NULL) {
+			while ((b = strsep(&nvp, "<")) != NULL) {
 				if (strlen(b)==0) continue;
 				memset(addr_new, 0, sizeof(addr_new));
 				addr_type = addr_type_parse(b, addr_new, sizeof(addr_new));
@@ -2651,8 +2678,8 @@ void nat_setting2(char *lan_if, char *lan_ip, char *logaccept, char *logdrop)	//
 					fprintf(fp, "-I PREROUTING -i %s -p tcp --syn ! -d %s -m iprange --src-range %s -j REDIRECT --to-ports %s\n", lan_if, lan_class, addr_new, nvram_safe_get("Tor_transport"));
 				}
 			}
-			free(nv);
 		}
+		free(nv);
 	}
 #endif
 
@@ -2779,11 +2806,13 @@ void redirect_setting(void)
 	add_nat_rule_for_gpon_sfp_module(redirect_fp);
 #endif
 
-	fprintf(redirect_fp,
-		"-A PREROUTING ! -d %s -p tcp --dport 80 -j DNAT --to-destination %s:18017\n"
-		"-A PREROUTING -p udp --dport 53 -j DNAT --to-destination %s:18018\n",
-		lan_class, lan_ipaddr_t,
-		lan_ipaddr_t);
+	if (is_nat_enabled() && nvram_match("x_Setting", "0")) {
+		fprintf(redirect_fp,
+			"-A PREROUTING ! -d %s -p tcp --dport 80 -j DNAT --to-destination %s:18017\n"
+			"-A PREROUTING -p udp --dport 53 -j DNAT --to-destination %s:18018\n",
+			lan_class, lan_ipaddr_t,
+			lan_ipaddr_t);
+	}
 #ifdef RTCONFIG_YANDEXDNS
 	fprintf(redirect_fp,
 		"-I YADNS 1 -p udp -j DNAT --to-destination %s:18018\n", lan_ipaddr_t);
@@ -3138,9 +3167,10 @@ void set_cap_apmode_filter(void)
 	char lan_class[32];
 	int evalRet;
 
-	if((fp = fopen(cap_rules, "w")) == NULL)
-		return;
 	if (sw_mode() == SW_MODE_REPEATER)
+		return;
+
+	if((fp = fopen(cap_rules, "w")) == NULL)
 		return;
 
 	ip2class(nvram_safe_get("lan_ipaddr"), nvram_safe_get("lan_netmask"), lan_class);
@@ -4567,6 +4597,7 @@ TRACE_PT("writing Parental Control\n");
 					dstiprule[0] = '\0';
 				}
 				portp = portv = strdup(port);
+				normalize_port_list(portv);
 				while (portv && (dstports = strsep(&portp, ",")) != NULL) {
 					if (strcmp(proto, "TCP") == 0 || strcmp(proto, "BOTH") == 0)
 						fprintf(fp_ipv6, "-A FORWARD -m state --state NEW -p tcp -m tcp %s %s --dport %s -j %s\n", srciprule, dstiprule, dstports, logaccept);
@@ -4936,8 +4967,9 @@ TRACE_PT("write wl filter\n");
 	 // for TOR users, block anything that cannot be routed through the TOR network (i.e. UDP and ICMP ping)
 	 // otherwise, it's a leak that could reveal your router's IP address
 	 if(nvram_match("Tor_enable", "1")){
-		nv = strdup(nvram_safe_get("Tor_redir_list"));
-		if (strlen(nv) == 0) {
+		char *nvp;
+		nv = nvp = strdup(nvram_safe_get("Tor_redir_list"));
+		if (nv && strlen(nv) == 0) {
 		fprintf(fp, "-I FORWARD -i %s -j DROP\n", lan_if);
 #ifdef RTCONFIG_IPV6
 		if (fp_ipv6)
@@ -4945,7 +4977,7 @@ TRACE_PT("write wl filter\n");
 #endif
 		}
 		else{
-			while ((b = strsep(&nv, "<")) != NULL) {
+			while ((b = strsep(&nvp, "<")) != NULL) {
 				if (strlen(b)==0) continue;
 				memset(addr_new, 0, sizeof(addr_new));
 				addr_type = addr_type_parse(b, addr_new, sizeof(addr_new));
@@ -4964,8 +4996,8 @@ TRACE_PT("write wl filter\n");
 					fprintf(fp, "-I FORWARD -i %s -m iprange --src-range %s -j DROP\n", lan_if, addr_new);
 				}
 			}
-			free(nv);
 		}
+		free(nv);
 	}
 #endif
 
@@ -6094,6 +6126,7 @@ TRACE_PT("writing Parental Control\n");
 					dstiprule[0] = '\0';
 				}
 				portp = portv = strdup(port);
+				normalize_port_list(portv);
 				while (portv && (dstports = strsep(&portp, ",")) != NULL) {
 					if (strcmp(proto, "TCP") == 0 || strcmp(proto, "BOTH") == 0)
 						fprintf(fp_ipv6, "-A FORWARD -m state --state NEW -p tcp -m tcp %s %s --dport %s -j %s\n",
