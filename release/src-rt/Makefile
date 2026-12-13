@@ -2703,13 +2703,9 @@ define RouterOptions
 	else \
 		echo "# RTCONFIG_ROG_UI is not set" >>$(1); \
 	fi;
-	sed -i "/RTCONFIG_TUF_UI/d" $(1); \
 	if [ "$(TUF_UI)" = "y" ]; then \
+		sed -i "/RTCONFIG_TUF_UI/d" $(1); \
 		echo "RTCONFIG_TUF_UI=y" >>$(1); \
-		sed -i "/RTCONFIG_OPEN_NAT/d" $(1); \
-		echo "RTCONFIG_OPEN_NAT=y" >>$(1); \
-	else \
-		echo "# RTCONFIG_TUF_UI is not set" >>$(1); \
 	fi;
 	if [ "$(GEOIP)" = "y" ]; then \
 		sed -i "/RTCONFIG_GEOIP/d" $(1); \
@@ -2764,6 +2760,10 @@ define RouterOptions
 	if [ "$(N18UTXBF)" = "y" ]; then \
 		sed -i "/RTCONFIG_N18UTXBF/d" $(1); \
 		echo "RTCONFIG_N18UTXBF=y" >>$(1); \
+	fi;
+	if [ "$(GTBOOSTER)" = "y" ]; then \
+		sed -i "/RTCONFIG_GTBOOSTER\>/d" $(1); \
+		echo "RTCONFIG_GTBOOSTER=y" >>$(1); \
 	fi;
 	if [ "$(BWDPI)" = "y" ]; then \
 		sed -i "/RTCONFIG_BWDPI\>/d" $(1); \
@@ -3948,6 +3948,8 @@ define RouterOptions
 	if [ "$(DNSQUERY_INTERCEPT)" = "y" ]; then \
 		sed -i "/RTCONFIG_DNSQUERY_INTERCEPT/d" $(1); \
 		echo "RTCONFIG_DNSQUERY_INTERCEPT=y" >>$(1); \
+		sed -i "/CONFIG_NF_CONNTRACK_EVENTS/d" $(1); \
+		echo "CONFIG_NF_CONNTRACK_EVENTS=y" >>$(1); \
 	fi;
 	if [ "$(ROUTERBOOST)" = "y" ]; then \
 		sed -i "/RTCONFIG_ROUTERBOOST/d" $(1); \
@@ -5622,9 +5624,11 @@ fi;
 		sed -i "/CONFIG_NF_CT_NETLINK_TIMEOUT/d" $(1); \
 		echo "# CONFIG_NF_CT_NETLINK_TIMEOUT is not set" >>$(1); \
 	fi; \
-	if [ "$(NFCM)" = "y" || [ "$(TIME_QUOTA)" = "y" ]; then \
+	if [ "$(NFCM)" = "y" ] || [ "$(TIME_QUOTA)" = "y" ] || [ "$(DNSQUERY_INTERCEPT)" = "y" ]; then \
 		sed -i "/CONFIG_NF_CT_NETLINK/d" $(1); \
 		echo "CONFIG_NF_CT_NETLINK=y" >> $(1); \
+		sed -i "/CONFIG_NF_CONNTRACK_EVENTS/d" $(1); \
+		echo "CONFIG_NF_CONNTRACK_EVENTS=y" >> $(1); \
 		sed -i "/CONFIG_NETFILTER_NETLINK_GLUE_CT/d" $(1); \
 		echo "# CONFIG_NETFILTER_NETLINK_GLUE_CT is not set" >> $(1); \
 		sed -i "/CONFIG_NF_CT_NETLINK_TIMEOUT/d" $(1); \
