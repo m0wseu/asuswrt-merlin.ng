@@ -329,7 +329,7 @@ not load `color-table.css`. Sizes below are uncompressed files on disk:
 |---|---:|
 | `/css/color-table.css` | 112,425 bytes (~109.8 KiB) |
 | `webui-modern.css` | 23,426 bytes (~22.9 KiB) |
-| `webui-modern-icons.css` | 6,933 bytes (~6.8 KiB) |
+| `webui-modern-icons.css` | 6,972 bytes (~6.8 KiB) |
 | `webui-modern-pages.css` | 23,402 bytes (~22.9 KiB) |
 | `webui-modern-login.css` | 3,537 bytes (~3.5 KiB) |
 | `webui-modern-light.css` | 5,486 bytes (~5.4 KiB) |
@@ -338,16 +338,16 @@ not load `color-table.css`. Sizes below are uncompressed files on disk:
 | `webui-modern-login-wrt6.css` | 4,368 bytes (~4.3 KiB) |
 | `webui-modern-wrt6-dark.css` | 4,996 bytes (~4.9 KiB) |
 | `webui-modern-login-wrt6-dark.css` | 5,091 bytes (~5.0 KiB) |
-| **Modern layer subtotal** (four dark + two light files) | **63,974 bytes (~62.5 KiB)** |
+| **Modern layer subtotal** (four dark + two light files) | **64,013 bytes (~62.5 KiB)** |
 | **Asuswrt 6 skin subtotal** (light admin + login) | **68,762 bytes (~67.2 KiB)** |
 | **Asuswrt 6 Black skin subtotal** (black admin + login) | **10,087 bytes (~9.9 KiB)** |
-| Dark files | 57,298 bytes (~56.0 KiB) |
+| Dark files | 57,337 bytes (~56.0 KiB) |
 | Light files | 6,676 bytes (admin 5,486 + login 1,190) |
-| **Modern CSS subtotal** (all ten files) | **142,823 bytes (~139.5 KiB)** |
-| **Colour table plus all modern files** | **255,248 bytes (~249.3 KiB)** |
+| **Modern CSS subtotal** (all ten files) | **142,862 bytes (~139.5 KiB)** |
+| **Colour table plus all modern files** | **255,287 bytes (~249.3 KiB)** |
 
 The CSS check enforces the split budget directly: the dark files must stay
-below 57,344 bytes (the 56 KiB Phase 2 core target) and currently have 46
+below 57,344 bytes (the 56 KiB Phase 2 core target) and currently have 7
 bytes of headroom; `webui-modern-light.css` is capped at 5,500 bytes and
 `webui-modern-login-light.css` at 1,200 bytes (the current files have 14 and
 10 bytes of headroom); the two light files together are capped at 6,700 bytes
@@ -356,7 +356,7 @@ bytes of headroom; `webui-modern-light.css` is capped at 5,500 bytes and
 and the pair 870 bytes of headroom); the two light-skin files together
 are capped at 69,632 bytes; the black admin file is capped at 12,288 bytes, the
 black login file at 6,144 bytes and the black pair at 16,384 bytes; and the
-total must stay below 143,360 bytes (the documented 140 KiB cap) with 537
+total must stay below 143,360 bytes (the documented 140 KiB cap) with 498
 bytes of headroom. The check prints the current total, dark, light, light-skin
 and black-skin sizes plus every limit and its headroom.
 There is no new JavaScript request: `state.js` is already loaded by admin pages
@@ -483,7 +483,7 @@ No npm, pip or network access is used.
 | `contract` | Every CSS/icon path injected by `state.js` exists; the login gate references the dark, light, WRT6 and black WRT6 stylesheets, which resolve in load order; the ASP row and `EN.dict` agree on the four keys |
 | `docs` | This file mentions `webui_theme_mode`, `nvram commit`, `ROG`, `TUF`, `color-table.css` and `Asuswrt 6 Black`; `README-merlin.txt` mentions `Legacy/Asuswrt 6`, `Asuswrt 6 Black` and `Administration - System` |
 | `visual` | Headless-Chrome computed-style smoke test and screenshots in `tests/webui-theme/.artifacts/`. Shell fixture: legacy textures replaced, modern body/title/muted/warning/button contrast, `.FormTable` cell/header surfaces, light switch off/on backgrounds and the 24px knob travel, logo/icon masks and the 54px banner at 1280/1024. Pages fixture: dark surfaces stay dark, light surfaces turn light, the Network Map `#nmCard` is surface-alt with readable text, dark USB/M.2 rings keep `white_04.gif` while light uses the accent ring, light device-map popups repaint their surfaces, inline white text, `.ipMethodTag` chips (card and view-list paths) and `.clientlist_dropdown`/`.clientlist_dropdown_expand` text with contrast checks, light `.tbg2`/`.tbg3` keep >=3.5:1 status contrast, the System select shows the resolved `wrt6`/`wrt6-dark` mode (a stored retired `modern-light` displays as `wrt6`), and no horizontal overflow |
-| `preview` | Real-page check through `tools/webui-preview/preview.py --probe`: 114 pages across 58 Asuswrt 6/Asuswrt 6 Black/legacy/branded scenarios (WRT6 33, WRT6 Black 33, legacy 10, branded 38). Every Asuswrt 6 scenario is cloned with `--theme wrt6-dark`, so the black pass covers the same admin, System, APP, Parental, login, language, 1024px, controls, firmware, firewall, AiProtection, QoS, Traffic Analyzer, AI Mesh, OpenVPN, DHCP and GameBoost checks as the light WRT6 pass. Most run at 1280x900; a 1024x900 pass covers `/index.asp` and `/Advanced_System_Content.asp`, and a second 1024px pass forces the language menu open with `--style`. Asserts theme and variant, the `wrt6` skin, modern link counts (five admin links, three light login links, two dark login links), banner containment, no horizontal overflow, no broken visible images, no uncaught errors, `--eval` results, network-map icon masks and accent fills, the light/black card surfaces, APP and Parental text, the System theme row, AiProtection home and weakness surfaces, the light and black login cards, the language menu, and the black chart/label and YandexDNS filter checks. The retired `modern`/`modern-light` values are also checked on ROG and the TUF/TS_UI/UI4/business/proart/CoBrand/GD gates, which must keep the legacy login with no variant and zero modern links. Not in the default local run; runs on pull requests in CI; prints `SKIP preview: no headless Chrome` and exits 0 without Chrome |
+| `preview` | Real-page check through `tools/webui-preview/preview.py --probe`: 114 pages across 58 Asuswrt 6/Asuswrt 6 Black/legacy/branded scenarios (WRT6 33, WRT6 Black 33, legacy 10, branded 38). Every Asuswrt 6 scenario is cloned with `--theme wrt6-dark`, so the black pass covers the same admin, System, APP, Parental, login, language, 1024px, controls, firmware, firewall, AiProtection, QoS, Traffic Analyzer, AI Mesh, OpenVPN, DHCP and GameBoost checks as the light WRT6 pass. Most run at 1280x900; a 1024x900 pass covers `/index.asp` and `/Advanced_System_Content.asp`, and a second 1024px pass forces the language menu open with `--style`. Asserts theme and variant, the `wrt6` skin, modern link counts (five admin links, three light login links, two dark login links), banner containment, no horizontal overflow, no broken visible images, no uncaught errors, `--eval` results, network-map icon masks and accent fills, the light/black card surfaces, APP and Parental text, the System theme row, AiProtection home and weakness surfaces, the light and black login cards, the language menu, and the black chart/label and YandexDNS filter checks. The retired `modern`/`modern-light` values are also checked on the branded `tuf-ax5400` profile and the TUF/TS_UI/UI4/business/proart/CoBrand/GD gates, which must keep the legacy login with no variant and zero modern links. Not in the default local run; runs on pull requests in CI; prints `SKIP preview: no headless Chrome` and exits 0 without Chrome |
 
 `--only visual` and `--only preview` need `google-chrome`,
 `google-chrome-stable`, `chromium` or `chromium-browser`. Without one they print
@@ -534,12 +534,12 @@ pip or network access is involved.
   action/link split (`--wrt6-action`, `--wrt6-link`) plus the dark-only artwork
   overrides. Keep both palettes in sync; `check_static.py` compares them.
 - **Keep the layer inside the split budget.** The dark `webui-modern-*` files
-  together must stay below the 57,344-byte Phase 2 core target (46 bytes of
+  together must stay below the 57,344-byte Phase 2 core target (7 bytes of
   headroom); the light admin file is limited to 5,500 bytes (14 bytes left),
   the login light file to 1,200 bytes (10 bytes left) and both light files to
   6,700 bytes (24 bytes left); the WRT6 light admin file is capped at 65,536
   bytes (1,142 bytes left) and the light pair at 69,632 bytes (870 bytes
-  left), the black pair at 16,384 bytes and the total at 143,360 bytes (537
+  left), the black pair at 16,384 bytes and the total at 143,360 bytes (498
   bytes of headroom). The CSS check reports every size and limit.
 - **`!important` needs a reason.** Use it only when an inline style or a
   legacy ID-scoped rule cannot be outranked, and put a one-line justification
