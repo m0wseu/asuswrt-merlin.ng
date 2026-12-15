@@ -235,6 +235,15 @@ function show_boostkey_desc(id) {
 
 var secure_default = isSupport("secure_default");
 
+function init_webui_theme_mode(){
+	var row = document.getElementById("webui_theme_mode_tr");
+	var sel = document.getElementById("webui_theme_mode");
+	if(!row || !sel) return;
+	var supported = !!(window.webuiTheme && window.webuiTheme.supported);
+	row.style.display = supported ? "" : "none";
+	sel.disabled = !supported;
+}
+
 function initial(){	
 	//parse nvram to array
 	var parseNvramToArray = function(oriNvram) {
@@ -256,6 +265,7 @@ function initial(){
 	restrict_rulelist_array = JSON.parse(JSON.stringify(orig_restrict_rulelist_array));
 
 	show_menu();
+	init_webui_theme_mode();
 	document.getElementById("creat_cert_link").href=faq_href1;
 	document.getElementById("faq").href=faq_href1;
 	document.getElementById("ntp_faq").href=faq_href2;
@@ -2696,6 +2706,18 @@ function build_boostkey_options() {
 					<th align="right"><a class="hintstyle" href="javascript:void(0);" onClick="overlib('Lower page cache ratio, poor NAS performance.');" onmouseout="nd();">Maximum page cache ratio</th>
 					<td>
 						<input type="text" class="input_3_table" maxlength="3" name="pagecache_ratio" value='<% nvram_get("pagecache_ratio"); %>' onblur="return validator.numberRange(this, 5, 90);" autocorrect="off" autocapitalize="off"> %
+					</td>
+				</tr>
+				<tr id="webui_theme_mode_tr" style="display:none;">
+					<th align="right"><#Configuration_theme#></th>
+					<td>
+						<select name="webui_theme_mode" id="webui_theme_mode" class="input_option">
+							<option value="legacy" <% nvram_match("webui_theme_mode", "legacy", "selected"); %>><#WebUI_theme_legacy#></option>
+							<option value="modern" <% nvram_match("webui_theme_mode", "modern", "selected"); %>><#WebUI_theme_modern#></option>
+							<option value="modern-light" <% nvram_match("webui_theme_mode", "modern-light", "selected"); %>><#WebUI_theme_modern_light#></option>
+							<option value="wrt6" <% nvram_match("webui_theme_mode", "wrt6", "selected"); %>><#WebUI_theme_wrt6#></option>
+						</select>
+						<div class="formfontdesc"><#WebUI_theme_mode_desc#></div>
 					</td>
 				</tr>
 				<tr id="reboot_schedule_enable_tr">

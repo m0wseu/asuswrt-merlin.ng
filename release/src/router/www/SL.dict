@@ -5003,11 +5003,20 @@ Captive_Portal_Above=zgoraj
 Captive_Portal_Selected_Color=Izbrana barva
 Captive_Portal_Local=Lokalno
 Configuration=Konfiguracija
+<<<<<<< HEAD
 Configuration_dark_mode=Temno
 Configuration_light_mode=Svetlo
 Configuration_theme=Tema
 Configuration_fancy_theme=Elegantno
 Configuration_flat_theme=Ploski
+=======
+Configuration_theme=Theme
+WebUI_theme_legacy=Legacy
+WebUI_theme_modern=Modern
+WebUI_theme_modern_light=Modern Light
+WebUI_theme_wrt6=Asuswrt 6
+WebUI_theme_mode_desc=Applies to the web interface after the next page refresh. Available on standard (non-ROG/TUF) builds only.
+>>>>>>> 87a2c2fb15 (webui-theme: port Asuswrt 6 theme foundation (#50))
 Continuous_Mode=безперервний режим
 View_Details=Prikaži podrobnosti
 NetworkMap_Clients=Odjemalci

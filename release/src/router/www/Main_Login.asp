@@ -647,6 +647,55 @@ function regen_captcha(){
 	captcha_pic.src = "captcha.gif" + queryString;
 }
 </script>
+<script>
+/* WEBUI_THEME_LOGIN_START
+ * Main_Login.asp does not load state.js (it runs before authentication), so
+ * the build matrix is mirrored here. nvram_match() emits only 1 or "", and
+ * String() keeps the empty expansion valid JS. All three modern values are
+ * read separately; modern-light and wrt6 select the light variant, and wrt6
+ * adds its own skin stylesheet after the light login layer.
+ * The territory check mirrors in_territory_code("GD"), a substring test, so
+ * GD/01 is caught. territory_code is a double-quoted literal: ej_nvram_get
+ * encodes " & < > for browser requests (and doubles backslashes only for app
+ * user agents). A stray trailing backslash can break the literal, but then the
+ * gate never runs and the page stays legacy. Any error while probing the parent
+ * frame fails closed to legacy. */
+(function(){
+	var requested = String(<% nvram_match("webui_theme_mode","modern","1"); %>) === "1";
+	var requestedLight = String(<% nvram_match("webui_theme_mode","modern-light","1"); %>) === "1";
+	var requestedWrt6 = String(<% nvram_match("webui_theme_mode","wrt6","1"); %>) === "1";
+	var coBrand = String(<% nvram_match("CoBrand","1","1"); %>) === "1" ||
+		String(<% nvram_match("CoBrand","2","1"); %>) === "1" ||
+		String(<% nvram_match("CoBrand","3","1"); %>) === "1";
+	var gundam = "<% nvram_get("territory_code"); %>".search("GD") != -1;
+	var supported = !isSupport("rog") && !isSupport("tuf") && !isSupport("TS_UI") &&
+		!isSupport("UI4") && !isSupport("business") && !isSupport("proart") &&
+		!coBrand && !gundam;
+	try {
+		if(parent.webWrapper)
+			supported = false;
+	} catch(e) {
+		supported = false;
+	}
+	if((requested || requestedLight || requestedWrt6) && supported){
+		var variant = requested ? "dark" : "light";
+		document.documentElement.setAttribute("data-webui-theme", "modern");
+		document.documentElement.setAttribute("data-webui-variant", variant);
+		document.write('<link rel="stylesheet" type="text/css" href="/css/webui-modern/webui-modern-login.css">');
+		if(variant === "light"){
+			document.write('<link rel="stylesheet" type="text/css" href="/css/webui-modern/webui-modern-login-light.css">');
+		}
+		if(requestedWrt6){
+			document.documentElement.setAttribute("data-webui-skin", "wrt6");
+			document.write('<link rel="stylesheet" type="text/css" href="/css/webui-modern/webui-modern-login-wrt6.css">');
+		}
+	}
+	else{
+		document.documentElement.setAttribute("data-webui-theme", "legacy");
+	}
+})();
+/* WEBUI_THEME_LOGIN_END */
+</script>
 </head>
 <body class="wrapper" onload="initial();">
 <iframe name="hidden_frame" id="hidden_frame" width="0" height="0" frameborder="0"></iframe>
