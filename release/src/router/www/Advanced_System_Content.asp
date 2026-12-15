@@ -242,6 +242,10 @@ function init_webui_theme_mode(){
 	var supported = !!(window.webuiTheme && window.webuiTheme.supported);
 	row.style.display = supported ? "" : "none";
 	sel.disabled = !supported;
+	/* Retired values (modern/modern-light) resolve to an Asuswrt 6 mode in
+	 * state.js; show that mode so Apply persists the converted value. */
+	if(supported && window.webuiTheme.requestedMode)
+		sel.value = window.webuiTheme.requestedMode;
 }
 
 function initial(){	
@@ -2713,9 +2717,8 @@ function build_boostkey_options() {
 					<td>
 						<select name="webui_theme_mode" id="webui_theme_mode" class="input_option">
 							<option value="legacy" <% nvram_match("webui_theme_mode", "legacy", "selected"); %>><#WebUI_theme_legacy#></option>
-							<option value="modern" <% nvram_match("webui_theme_mode", "modern", "selected"); %>><#WebUI_theme_modern#></option>
-							<option value="modern-light" <% nvram_match("webui_theme_mode", "modern-light", "selected"); %>><#WebUI_theme_modern_light#></option>
 							<option value="wrt6" <% nvram_match("webui_theme_mode", "wrt6", "selected"); %>><#WebUI_theme_wrt6#></option>
+							<option value="wrt6-dark" <% nvram_match("webui_theme_mode", "wrt6-dark", "selected"); %>><#WebUI_theme_wrt6_dark#></option>
 						</select>
 						<div class="formfontdesc"><#WebUI_theme_mode_desc#></div>
 					</td>
