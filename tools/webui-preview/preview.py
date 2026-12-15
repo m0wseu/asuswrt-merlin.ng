@@ -104,6 +104,9 @@ COMMON_NVRAM = {
     "lan_ipaddr": "192.168.50.1",
     "lan_netmask": "255.255.255.0",
     "lan_gateway": "192.168.50.1",
+    "dhcp_start": "192.168.50.2",
+    "dhcp_end": "192.168.50.254",
+    "pptpd_clients": "192.168.10.2-11",
     "httpd_port": "80",
     "http_lanport": "80",
     "https_lanport": "8443",
@@ -1482,15 +1485,21 @@ def appget_value(name: str, args: List[str], ctx: RenderContext) -> object:
 
 
 def inject_styles(html: str, styles: Sequence[str]) -> str:
-    """Append --style snippets to the page head (probe and shot)."""
+    """Append --style snippets to the page head (probe and shot).
+
+    ASP fragments such as ajax_onboarding.asp and update_clients.asp are
+    served as text/html but loaded as scripts, so only full documents with a
+    head are eligible for style injection.
+    """
     if not styles:
+        return html
+    lowered = html.lower()
+    if "<head" not in lowered or "</head>" not in lowered:
         return html
     snippet = "".join(
         '<style data-webui-preview-style>%s</style>' % item for item in styles
     )
-    index = html.lower().rfind("</head>")
-    if index == -1:
-        return snippet + html
+    index = lowered.rfind("</head>")
     return html[:index] + snippet + html[index:]
 
 

@@ -717,10 +717,14 @@ html[data-webui-theme="modern"][data-webui-skin="wrt6"] .FormTable td > span[onc
 }
 
 /* Legacy value chips and list headings. */
-html[data-webui-theme="modern"][data-webui-skin="wrt6"] :is(.current_fw_release_note, .csv_action) {
+html[data-webui-theme="modern"][data-webui-skin="wrt6"] :is(.current_fw_release_note, .checkFWCurrent, .csv_action) {
 	background: transparent;
 	color: var(--wrt6-link);
 	text-shadow: none;
+}
+
+html[data-webui-theme="modern"][data-webui-skin="wrt6"] :where(.hint-color) {
+	color: var(--wm-warning);
 }
 
 html[data-webui-theme="modern"][data-webui-skin="wrt6"] .csv_action {
@@ -736,7 +740,13 @@ html[data-webui-theme="modern"][data-webui-skin="wrt6"] #FormTitle :is(
 	[style*="color:#FFCC00" i],
 	[style*="color: #FFCC00" i],
 	[style*="color:#FC0" i],
-	[style*="color: #FC0" i]
+	[style*="color: #FC0" i],
+	[style^="color: rgb(255, 204, 0)" i],
+	[style*="; color: rgb(255, 204, 0)" i],
+	[style*=";color: rgb(255, 204, 0)" i],
+	[style^="color:rgb(255, 204, 0)" i],
+	[style*="; color:rgb(255, 204, 0)" i],
+	[style*=";color:rgb(255, 204, 0)" i]
 ):not(#vulner_table *, .analysis_bg *, input[type="file"]) {
 	color: var(--wm-warning) !important; /* inline legacy yellow */
 }
@@ -1415,8 +1425,12 @@ html[data-webui-theme="modern"][data-webui-skin="wrt6"] #FormTitle.GB_background
 html[data-webui-theme="modern"][data-webui-skin="wrt6"] i.icon_help {
 	background: var(--wm-surface-alt);
 	border: 1px solid var(--wm-border);
+	border-radius: 50%;
 	box-sizing: border-box;
 	color: var(--wrt6-text-subtle);
+	-webkit-mask-image: none;
+	mask-image: none;
+	position: relative;
 }
 
 html[data-webui-theme="modern"][data-webui-skin="wrt6"] i.icon_help::before {

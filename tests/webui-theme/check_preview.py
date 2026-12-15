@@ -939,6 +939,20 @@ WRT6_CONTROL_EVAL = (
     "'#ruleForm input.input_32_table'));return s.height+','+s.padding+','"
     "+s.boxSizing;})()"
 )
+WRT6_INLINE_SHADOW_EVAL = (
+    "(function(){var host=document.querySelector('#FormTitle td')"
+    "||document.querySelector('#FormTitle')||document.body;"
+    "var probe=document.createElement('span');"
+    "probe.style.color='rgb(52, 64, 84)';"
+    "probe.style.boxShadow='rgb(255, 204, 0) 0px 1px 0px 0px inset';"
+    "probe.style.backgroundColor='rgb(255, 204, 0)';"
+    "probe.textContent='probe';"
+    "host.appendChild(probe);"
+    "var color=getComputedStyle(probe).color;"
+    "probe.remove();"
+    "return color;"
+    "})()"
+)
 WRT6_SHELL_EVAL = (
     "(()=>{const cell=document.querySelector("
     "'.content > tbody > tr > td:nth-child(3)');"
@@ -982,19 +996,11 @@ SCENARIOS.append(
         "wrt6",
         "rt-ax82u",
         WRT6,
-        [
-            page(
-                "/Advanced_LAN_Content.asp",
-                {
-                    ".icon_help": selector(
-                        background_color=WRT6_SURFACE_ALT,
-                        border_color=WRT6_BORDER,
-                        border_radius="50%",
-                    ),
-                },
-            ),
+        [page("/Advanced_LAN_Content.asp")],
+        evals=[
+            (WRT6_CONTROL_EVAL, "36px,0px 10px,border-box"),
+            (WRT6_INLINE_SHADOW_EVAL, "rgb(52, 64, 84)"),
         ],
-        evals=[(WRT6_CONTROL_EVAL, "36px,0px 10px,border-box")],
         dom_theme=MODERN,
     )
 )
@@ -1008,7 +1014,11 @@ SCENARIOS.append(
             page(
                 "/Advanced_FirmwareUpgrade_Content.asp",
                 {
-                    ".current_fw_release_note": selector(
+                    # 3004 renders the AiMesh router row and replaces
+                    # #fw_version_tr, so the release note is .checkFWCurrent.
+                    ".checkFWCurrent": selector(
+                        count=1,
+                        visible=True,
                         color=WRT6_ACCENT,
                         min_contrast=4.5,
                         contrast_background=WRT6_SURFACE,
@@ -1023,15 +1033,42 @@ SCENARIOS.append(
             page(
                 "/Advanced_Firewall_Content.asp",
                 {
-                    ".hint-color": selector(
-                        color=WRT6_WARNING,
-                        min_contrast=4.5,
-                        contrast_background=WRT6_SURFACE,
-                    ),
                     "#svc_hint_div span": selector(
                         color=WRT6_WARNING,
                         min_contrast=4.5,
                         contrast_background=WRT6_SURFACE,
+                    ),
+                },
+            ),
+            # The 3004 firewall page has inline warnings only; OpenVPN Client
+            # carries the real .hint-color warning spans.
+            page(
+                "/Advanced_OpenVPNClient_Content.asp",
+                {
+                    ".hint-color": selector(
+                        min_count=1,
+                        min_visible=1,
+                        color=WRT6_WARNING,
+                        min_contrast=4.5,
+                        contrast_background=WRT6_SURFACE,
+                    ),
+                    "#ovpnfile": selector(
+                        color=WRT6_TEXT_BODY,
+                        min_contrast=4.5,
+                        contrast_background=WRT6_SURFACE,
+                    ),
+                },
+            ),
+            # 3004 has icon_help on the DDNS form rather than Advanced_LAN.
+            page(
+                "/Advanced_ASUSDDNS_Content.asp",
+                {
+                    ".icon_help": selector(
+                        count=1,
+                        visible=True,
+                        background_color=WRT6_SURFACE_ALT,
+                        border_color=WRT6_BORDER,
+                        border_radius="50%",
                     ),
                 },
             ),
@@ -1107,16 +1144,6 @@ SCENARIOS.append(
                 allow_errors=(
                     r"aimesh_data\.cfg_clientlist\.filter is not a function",
                 ),
-            ),
-            page(
-                "/Advanced_OpenVPNClient_Content.asp",
-                {
-                    "#ovpnfile": selector(
-                        color=WRT6_TEXT_BODY,
-                        min_contrast=4.5,
-                        contrast_background=WRT6_SURFACE,
-                    ),
-                },
             ),
             page(
                 "/Advanced_DHCP_Content.asp",
@@ -1358,7 +1385,7 @@ def dark_page_spec(page_spec):
         }
     else:
         link_names = {
-            ".current_fw_release_note",
+            ".checkFWCurrent",
             "span.csv_action",
         }
         selectors = {

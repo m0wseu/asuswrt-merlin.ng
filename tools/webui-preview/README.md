@@ -152,6 +152,9 @@ badge, or start with `--no-toolbar`.
   at runtime. This lets the hover-only dropdown be forced open with `--style`.
 * `/appGet.cgi` hooks (nvram reads, UI support, client list/wifi placeholders)
   and the apply/login endpoints.
+* Default LAN/DHCP/PPTP nvram values (`lan_ipaddr`, `dhcp_start`, `dhcp_end`,
+  `pptpd_clients`) so the LAN and DHCP pages finish their initialisers instead
+  of throwing while reading empty pool settings.
 
 Everything else is intentionally shallow. Unknown ASP functions render as an
 empty string and are listed by `--verbose` and `--audit`; the form apply path
@@ -253,7 +256,7 @@ All flags are repeatable and can be mixed in one run:
 | `--asp NAME=VALUE` | Replaces the result of a simple ASP hook, e.g. `get_ipv6net_array` or `ipv6_pinholes`. |
 | `--sysinfo KEY=VALUE` | Sets an entry in the `sysinfo()` map (default `"0"`), e.g. `pid.vpnserver1` or `vpnstatus.server.1`. |
 | `--feature KEY=VALUE` | Forces a `get_ui_support()` key, e.g. `tuf=1` or `openvpnd=0`. Numeric values become numbers. |
-| `--style CSS` | Injects a `<style>` block before `</head>` on every probe/shot HTML page. Only valid with `--probe` or `--shot`; rejected for the server and `--audit`. Repeatable. |
+| `--style CSS` | Injects a `<style>` block before `</head>` in every probe/shot full HTML document. Text/html ASP fragments loaded as scripts (for example `ajax_onboarding.asp`) are left unchanged. Only valid with `--probe` or `--shot`; rejected for the server and `--audit`. Repeatable. |
 | `--eval EXPR` | Evaluates a JavaScript expression in each probed page and adds it to the report's `evals` list. `--probe` only; rejected for the server and `--audit`. |
 
 Example scenarios:

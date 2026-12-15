@@ -703,6 +703,18 @@ def load_css():
     # Parental Controls table yet.
     pages_path = MODERN_DIR / "webui-modern-pages.css"
     base_path = MODERN_DIR / "webui-modern.css"
+    wrt6_path = MODERN_DIR / "webui-modern-wrt6.css"
+    if wrt6_path.is_file():
+        wrt6 = read_text(wrt6_path)
+        if re.search(
+            r'\[style\*="rgb\(\s*255\s*,\s*204\s*,\s*0\s*\)"',
+            wrt6,
+            re.I,
+        ):
+            result["problems"].append(
+                "inline warning rgb selectors must anchor rgb(255, 204, 0) to "
+                "a color: declaration (box-shadow/background-color overmatch)"
+            )
     if pages_path.is_file() and base_path.is_file():
         pages = read_text(pages_path)
         base = read_text(base_path)
