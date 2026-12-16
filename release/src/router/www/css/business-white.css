@@ -1,0 +1,18 @@
+/* Business/white-theme compatibility for web-wrapper pages. */
+body.scaleBody {
+  height: 100vh;
+  overflow-x: hidden;
+  overflow-y: hidden;
+}
+
+body.scaleBodyAiMesh {
+  height: 100vh;
+  overflow-x: hidden;
+  overflow-y: hidden;
+}
+
+#whiteThemeWrapper {
+  width: 100%;
+  min-height: 100vh;
+  box-sizing: border-box;
+}

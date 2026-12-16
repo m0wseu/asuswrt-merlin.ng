@@ -223,7 +223,8 @@ function hideClients_Block(){
 function gen_mainTable(){
 	var code = "";
 	var clientListEventData = [];
-	code +='<table width="100%" border="1" cellspacing="0" cellpadding="4" align="center" class="FormTable_table" id="mainTable_table">';
+	var parentalClass = (window.webuiTheme && window.webuiTheme.mode === "modern") ? " parental_table" : "";
+	code +='<table width="100%" border="1" cellspacing="0" cellpadding="4" align="center" class="FormTable_table' + parentalClass + '" id="mainTable_table">';
 	code +='<thead><tr><td colspan="4"><#ConnectedClient#>&nbsp;(<#List_limit#>&nbsp;'+MaxRule_parentctrl+')</td></tr></thead>';
 	code += '<tr><th width="15%" height="30px" title="<#select_all#>">';
 	code += '<select id="selAll" class="input_option" onchange="selectAll();">';
@@ -297,7 +298,7 @@ function gen_mainTable(){
 					code += '<div id="' + clientIconID + '" class="clientIcon type' + deviceType + '"></div>';
 				}
 				else if(deviceVender != "" ) {
-					var venderIconClassName = getVenderIconClassName(deviceVender.toLowerCase());
+					var venderIconClassName = getVendorIconClassName(deviceVender.toLowerCase());
 					if(venderIconClassName != "" && !downsize_4m_support) {
 						code += '<div id="' + clientIconID + '" class="venderIcon ' + venderIconClassName + '" style="margin-left:-2px;"></div>';
 					}

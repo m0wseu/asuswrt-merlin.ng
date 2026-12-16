@@ -350,6 +350,12 @@ enum {
 	ASUSCTRL_ACS_IGNORE_BAND3 = 8,
 	ASUSCTRL_GEARUP_SUPPORT = 9,
 	ASUSCTRL_GEARUP_BLOCK = 10,
+	ASUSCTRL_ACS_IGNORE_BAND1 = 11,
+	ASUSCTRL_ACS_IGNORE_BAND4 = 12,
+	ASUSCTRL_ID_MODE = 13,
+	ASUSCTRL_BE92U_WAR = 14, //0x4000
+	ASUSCTRL_ARK_SUPPORT = 15, //0x8000
+	ASUSCTRL_ARK_BLOCK = 16, //0x10000
 	ASUSCTRL_MAX
 };
 #endif
@@ -447,7 +453,7 @@ typedef struct _MOCA_MIB_DATA
 #if defined(RTCONFIG_DUALWAN)
 extern int is_nat_enabled(void);
 #else
-#define is_nat_enabled()     ((sw_mode()==SW_MODE_ROUTER||sw_mode()==SW_MODE_HOTSPOT)&&nvram_get_int("wan0_nat_x")==1)
+#define is_nat_enabled()     ((sw_mode()==SW_MODE_ROUTER||sw_mode()==SW_MODE_HOTSPOT)&&(nvram_get("wan0_nat_x") ? nvram_get_int("wan0_nat_x") : (nvram_get("wan_nat_x") ? nvram_get_int("wan_nat_x") : 1))==1)
 #endif
 #define is_lan_connected()   (nvram_get_int("lan_state")==LAN_STATE_CONNECTED)
 #ifdef RTCONFIG_WIRELESSWAN

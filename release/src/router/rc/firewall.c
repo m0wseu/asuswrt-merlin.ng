@@ -273,7 +273,7 @@ static int addr_type_parse(const char *src, char *dst, int size)
 	if (next && *next) {
 		min_addr.s_addr = inet_addr_(addr);
 		max_addr.s_addr = (strchr(next, '.') != NULL) ? inet_addr_(next) :
-			(min_addr.s_addr & htonl(0xffffff00)) | htonl(atoi(next) & 0xff);
+			(min_addr.s_addr & htonl(0xffffff00)) | htonl(safe_atoi(next) & 0xff);
 		if (min_addr.s_addr == max_addr.s_addr &&
 		    min_addr.s_addr == INADDR_ANY)
 			return -1;
@@ -406,24 +406,24 @@ char *portrange_ex_conv(char *port_name, int idx)
 	strcpy(g_buf, "");
 
 	if (!strncmp(port, ">", 1)) {
-		sprintf(g_buf, "%d-65535", atoi(port+1) + 1);
+		sprintf(g_buf, "%d-65535", safe_atoi(port+1) + 1);
 	}
 	else if (!strncmp(port, "=", 1)) {
-		sprintf(g_buf, "%d-%d", atoi(port+1), atoi(port+1));
+		sprintf(g_buf, "%d-%d", safe_atoi(port+1), safe_atoi(port+1));
 	}
 	else if (!strncmp(port, "<", 1)) {
-		sprintf(g_buf, "1-%d", atoi(port+1) - 1);
+		sprintf(g_buf, "1-%d", safe_atoi(port+1) - 1);
 	}
 	//else if (strptr=strchr(port, ':'))
 	else if ((strptr=strchr(port, ':')) != NULL) //2008.11 magic oleg patch
 	{
 		strcpy(itemname_arr, port);
 		strptr = strchr(itemname_arr, ':');
-		sprintf(g_buf, "%d-%d", atoi(itemname_arr), atoi(strptr+1));
+		sprintf(g_buf, "%d-%d", safe_atoi(itemname_arr), safe_atoi(strptr+1));
 	}
 	else if (*port)
 	{
-		sprintf(g_buf, "%d-%d", atoi(port), atoi(port));
+		sprintf(g_buf, "%d-%d", safe_atoi(port), safe_atoi(port));
 	}
 	else
 	{
@@ -447,35 +447,35 @@ char *portrange_ex2_conv(char *port_name, int idx, int *start, int *end)
 
 	if (!strncmp(port, ">", 1))
 	{
-		sprintf(g_buf, "%d-65535", atoi(port+1) + 1);
-		*start=atoi(port+1);
+		sprintf(g_buf, "%d-65535", safe_atoi(port+1) + 1);
+		*start=safe_atoi(port+1);
 		*end=65535;
 	}
 	else if (!strncmp(port, "=", 1))
 	{
-		sprintf(g_buf, "%d-%d", atoi(port+1), atoi(port+1));
-		*start=*end=atoi(port+1);
+		sprintf(g_buf, "%d-%d", safe_atoi(port+1), safe_atoi(port+1));
+		*start=*end=safe_atoi(port+1);
 	}
 	else if (!strncmp(port, "<", 1))
 	{
-		sprintf(g_buf, "1-%d", atoi(port+1) - 1);
+		sprintf(g_buf, "1-%d", safe_atoi(port+1) - 1);
 		*start=1;
-		*end=atoi(port+1);
+		*end=safe_atoi(port+1);
 	}
 	//else if (strptr=strchr(port, ':'))
 	else if ((strptr=strchr(port, ':')) != NULL) //2008.11 magic oleg patch
 	{
 		strcpy(itemname_arr, port);
 		strptr = strchr(itemname_arr, ':');
-		sprintf(g_buf, "%d-%d", atoi(itemname_arr), atoi(strptr+1));
-		*start=atoi(itemname_arr);
-		*end=atoi(strptr+1);
+		sprintf(g_buf, "%d-%d", safe_atoi(itemname_arr), safe_atoi(strptr+1));
+		*start=safe_atoi(itemname_arr);
+		*end=safe_atoi(strptr+1);
 	}
 	else if (*port)
 	{
-		sprintf(g_buf, "%d-%d", atoi(port), atoi(port));
-		*start=atoi(port);
-		*end=atoi(port);
+		sprintf(g_buf, "%d-%d", safe_atoi(port), safe_atoi(port));
+		*start=safe_atoi(port);
+		*end=safe_atoi(port);
 	}
 	else
 	{
@@ -500,34 +500,34 @@ char *portrange_ex2_conv_new(char *port_name, int idx, int *start, int *end)
 
 	if (!strncmp(port, ">", 1))
 	{
-		sprintf(g_buf, "%d-65535", atoi(port+1) + 1);
-		*start=atoi(port+1);
+		sprintf(g_buf, "%d-65535", safe_atoi(port+1) + 1);
+		*start=safe_atoi(port+1);
 		*end=65535;
 	}
 	else if (!strncmp(port, "=", 1))
 	{
-		sprintf(g_buf, "%d-%d", atoi(port+1), atoi(port+1));
-		*start=*end=atoi(port+1);
+		sprintf(g_buf, "%d-%d", safe_atoi(port+1), safe_atoi(port+1));
+		*start=*end=safe_atoi(port+1);
 	}
 	else if (!strncmp(port, "<", 1))
 	{
-		sprintf(g_buf, "1-%d", atoi(port+1) - 1);
+		sprintf(g_buf, "1-%d", safe_atoi(port+1) - 1);
 		*start=1;
-		*end=atoi(port+1);
+		*end=safe_atoi(port+1);
 	}
 	else if ((strptr=strchr(port, ':')) != NULL)
 	{
 		strcpy(itemname_arr, port);
 		strptr = strchr(itemname_arr, ':');
-		sprintf(g_buf, "%d:%d", atoi(itemname_arr), atoi(strptr+1));
-		*start=atoi(itemname_arr);
-		*end=atoi(strptr+1);
+		sprintf(g_buf, "%d:%d", safe_atoi(itemname_arr), safe_atoi(strptr+1));
+		*start=safe_atoi(itemname_arr);
+		*end=safe_atoi(strptr+1);
 	}
 	else if (*port)
 	{
-		sprintf(g_buf, "%d:%d", atoi(port), atoi(port));
-		*start=atoi(port);
-		*end=atoi(port);
+		sprintf(g_buf, "%d:%d", safe_atoi(port), safe_atoi(port));
+		*start=safe_atoi(port);
+		*end=safe_atoi(port);
 	}
 	else
 	{
@@ -871,12 +871,12 @@ int timematch_conv2(char *mstr, int mstr_size, char *nv_date, char *nv_time, cha
 
 	// initialize
 	memset(datetime, 0, sizeof(datetime));
-	//cprintf("%s: dow=%d, timestart=%d, timestop=%d, timestart2=%d, timestop2=%d, sizeof(datetime)=%d\n", __FUNCTION__, dow, atoi(timestart), atoi(timestop), atoi(timestart2), atoi(timestop2), sizeof(datetime)); //tmp test
+	//cprintf("%s: dow=%d, timestart=%d, timestop=%d, timestart2=%d, timestop2=%d, sizeof(datetime)=%d\n", __FUNCTION__, dow, safe_atoi(timestart), safe_atoi(timestop), safe_atoi(timestart2), safe_atoi(timestop2), sizeof(datetime)); //tmp test
 
 	// Sunday
 	if((dow & 0x40) != 0)
 	{
-		if(atoi(timestart2) < atoi(timestop2))
+		if(safe_atoi(timestart2) < safe_atoi(timestop2))
 		{
 			snprintf(datetime[0].start, sizeof(datetime[0].start), "%s00", timestart2);
 			snprintf(datetime[0].stop, sizeof(datetime[0].stop), "%s59", timestop2);
@@ -894,7 +894,7 @@ int timematch_conv2(char *mstr, int mstr_size, char *nv_date, char *nv_time, cha
 	{
 		if((dow & 1<<(6-i)) != 0)
 		{
-			if(atoi(timestart) < atoi(timestop))
+			if(safe_atoi(timestart) < safe_atoi(timestop))
 			{
 				snprintf(datetime[i].start, sizeof(datetime[i].start), "%s00", timestart);
 				snprintf(datetime[i].stop, sizeof(datetime[i].stop), "%s59", timestop);
@@ -911,7 +911,7 @@ int timematch_conv2(char *mstr, int mstr_size, char *nv_date, char *nv_time, cha
 	// Saturday
 	if((dow & 0x01) != 0)
 	{
-		if(atoi(timestart2) < atoi(timestop2))
+		if(safe_atoi(timestart2) < safe_atoi(timestop2))
 		{
 			snprintf(datetime[6].start, sizeof(datetime[6].start), "%s00", timestart2);
 			snprintf(datetime[6].stop, sizeof(datetime[6].stop), "%s59", timestop2);
@@ -932,13 +932,13 @@ int timematch_conv2(char *mstr, int mstr_size, char *nv_date, char *nv_time, cha
 		if((strcmp(datetime[i].tmpstop, "")!=0)
 			&& (strcmp(datetime[i].start, "")!=0) && (strcmp(datetime[i].stop, "")!=0))
 		{
-			if((atoi(datetime[i].tmpstop) >= atoi(datetime[i].start))
-				&& (atoi(datetime[i].tmpstop) <= atoi(datetime[i].stop)))
+			if((safe_atoi(datetime[i].tmpstop) >= safe_atoi(datetime[i].start))
+				&& (safe_atoi(datetime[i].tmpstop) <= safe_atoi(datetime[i].stop)))
 			{
 				strncpy(datetime[i].start, "000000", 6);
 				strncpy(datetime[i].tmpstop, "", 6);
 			}
-			else if (atoi(datetime[i].tmpstop) > atoi(datetime[i].stop))
+			else if (safe_atoi(datetime[i].tmpstop) > safe_atoi(datetime[i].stop))
 			{
 				strncpy(datetime[i].start, "000000", 6);
 				strncpy(datetime[i].stop, datetime[i].tmpstop, 6);
@@ -1163,7 +1163,7 @@ void convert_routes(void)
 
 				len = strlen(routes);
 				_dprintf("%x %s %s %s %s %s\n", ++i, ip, netmask, gateway, metric, interface);
-				sprintf(routes + len, " %s:%s:%s:%d", ip, netmask, gateway, atoi(metric)+1);
+				sprintf(routes + len, " %s:%s:%s:%d", ip, netmask, gateway, safe_atoi(metric)+1);
 			}
 			free(nv);
 		}
@@ -1230,11 +1230,11 @@ void write_yandexdns_filter(FILE *fp, char *lan_if, char *lan_ip)
 	while (nv && (b = strsep(&nvp, "<")) != NULL) {
 		if (vstrsep(b, ">", &name, &mac, &mode, &enable) < 3)
 			continue;
-		if (enable && atoi(enable) == 0)
+		if (enable && safe_atoi(enable) == 0)
 			continue;
 		if (!*mac || !*mode || !ether_atoe(mac, ea))
 			continue;
-		dnsmode = atoi(mode);
+		dnsmode = safe_atoi(mode);
 		/* Skip incorrect and default levels */
 		if (dnsmode < YADNS_FIRST || dnsmode >= YADNS_COUNT || dnsmode == defmode)
 			continue;
@@ -1281,11 +1281,11 @@ void write_yandexdns_filter6(FILE *fp, char *lan_if, char *lan_ip)
 	while (nv && (b = strsep(&nvp, "<")) != NULL) {
 		if (vstrsep(b, ">", &name, &mac, &mode, &enable) < 3)
 			continue;
-		if (enable && atoi(enable) == 0)
+		if (enable && safe_atoi(enable) == 0)
 			continue;
 		if (!*mac || !*mode || !ether_atoe(mac, ea))
 			continue;
-		dnsmode = atoi(mode);
+		dnsmode = safe_atoi(mode);
 		/* Skip incorrect and default levels */
 		if (dnsmode < YADNS_FIRST || dnsmode >= YADNS_COUNT || dnsmode == defmode)
 			continue;
@@ -1423,6 +1423,33 @@ void repeater_filter_setting(int mode){
 #endif
 #endif
 
+/*
+ * iptables --dport only accepts ranges in "start:end" form, and a single
+ * malformed entry can make iptables-restore reject the entire nat table.
+ * Normalize legacy "-" / "~" separators and strip whitespace in place.
+ */
+static void normalize_port_list(char *ports, const char *proto)
+{
+	char *p, *q;
+
+	if (!ports || !proto)
+		return;
+
+	if (strcmp(proto, "TCP") != 0 && strcmp(proto, "UDP") != 0 &&
+			strcmp(proto, "BOTH") != 0)
+		return;
+
+	for (p = q = ports; *p; p++) {
+		if (*p == ' ' || *p == '\t' || *p == '\r' || *p == '\n')
+			continue;
+		if (*p == '-' || *p == '~')
+			*q++ = ':';
+		else
+			*q++ = *p;
+	}
+	*q = '\0';
+}
+
 void write_port_forwarding(FILE *fp, char *config, char *lan_ip, char *lan_if)
 {
 	char *proto, *protono, *port, *lport, *srcip, *dstip, *desc;
@@ -1493,6 +1520,7 @@ void write_port_forwarding(FILE *fp, char *config, char *lan_ip, char *lan_if)
 
 			// Handle port1,port2,port3 format
 			portp = portv = strdup(port);
+			normalize_port_list(portv, proto);
 			while (portv && (c = strsep(&portp, ",")) != NULL) {
 				if (lport && *lport)
 					snprintf(dstips, sizeof(dstips), "--to-destination %s:%s", dstip, lport);
@@ -1572,6 +1600,7 @@ void write_port_forwarding(FILE *fp, char *config, char *lan_ip, char *lan_if)
 
 					// Handle port1,port2,port3 format
 					portp = portv = strdup(port);
+					normalize_port_list(portv, proto);
 					while (portv && (c = strsep(&portp, ",")) != NULL) {
 						if (lport && *lport)
 							snprintf(dstips, sizeof(dstips), "--to-destination %s:%s", dstip, lport);
@@ -1629,6 +1658,7 @@ void write_port_forwarding(FILE *fp, char *config, char *lan_ip, char *lan_if)
 
 				// Handle port1,port2,port3 format
 				portp = portv = strdup(port);
+				normalize_port_list(portv, proto);
 				while (portv && (c = strsep(&portp, ",")) != NULL) {
 					if (lport && *lport)
 						snprintf(dstips, sizeof(dstips), "--to-destination %s:%s", dstip, lport);
@@ -1668,6 +1698,7 @@ void nat_setting(char *wan_if, char *wan_ip, char *wanx_if, char *wanx_ip, char 
 	FILE *fp;
 	char lan_class[32];
 	char name[PATH_MAX];
+	char tmp[32];
 	int wan_unit;
 #ifdef RTCONFIG_MULTIWAN_CFG
 	int wanx_rules = 0;
@@ -1801,6 +1832,7 @@ void nat_setting(char *wan_if, char *wan_ip, char *wanx_if, char *wanx_ip, char 
 						*ptr = ':';
 					fprintf(fp, "-A MAPE -p %s --dport %s -j RETURN\n", proto, item);
 				}
+				free(nv);
 				fprintf(fp, "-A MAPE -p %s -j DNAT --to-destination %s\n", proto, "169.254.7.7");
 			}
 			fprintf(fp, "-A MAPE -p icmp -j DNAT --to-destination %s\n", "169.254.7.7");
@@ -1922,7 +1954,8 @@ void nat_setting(char *wan_if, char *wan_ip, char *wanx_if, char *wanx_ip, char 
 	write_port_forwarding(fp, "game_vts_rulelist", lan_ip, lan_if);
 #endif
 
-	if (is_nat_enabled() && nvram_get_int("upnp_enable") && *wan_if)
+	snprintf(tmp, sizeof(tmp), "wan%d_upnp_enable", wan_unit);
+	if (is_nat_enabled() && nvram_get_int(tmp) && *wan_if)
 	{
 		/* call UPNP chain */
 		fprintf(fp, "-A VSERVER -j VUPNP\n");
@@ -2103,14 +2136,15 @@ void nat_setting(char *wan_if, char *wan_ip, char *wanx_if, char *wanx_ip, char 
 
 #ifdef RTCONFIG_TOR
 	 if(nvram_match("Tor_enable", "1")){
-		nv = strdup(nvram_safe_get("Tor_redir_list"));
-		if (strlen(nv) == 0) {
+		char *nvp;
+		nv = nvp = strdup(nvram_safe_get("Tor_redir_list"));
+		if (nv && strlen(nv) == 0) {
 		fprintf(fp, "-I PREROUTING -i %s -p udp --dport 53 -j REDIRECT --to-ports %s\n", lan_if, nvram_safe_get("Tor_dnsport"));
 		fprintf(fp, "-I PREROUTING -i %s -p udp --dport 123 -j REDIRECT --to-ports 123\n", lan_if); // requires an NTP server
 		fprintf(fp, "-I PREROUTING -i %s -p tcp --syn ! -d %s -j REDIRECT --to-ports %s\n", lan_if, lan_class, nvram_safe_get("Tor_transport"));
 		}
 		else{
-			while ((b = strsep(&nv, "<")) != NULL) {
+			while ((b = strsep(&nvp, "<")) != NULL) {
 				if (strlen(b)==0) continue;
 				memset(addr_new, 0, sizeof(addr_new));
 				addr_type = addr_type_parse(b, addr_new, sizeof(addr_new));
@@ -2130,8 +2164,8 @@ void nat_setting(char *wan_if, char *wan_ip, char *wanx_if, char *wanx_ip, char 
 					fprintf(fp, "-I PREROUTING -i %s -p tcp --syn ! -d %s -m iprange --src-range %s -j REDIRECT --to-ports %s\n", lan_if, lan_class, addr_new, nvram_safe_get("Tor_transport"));
 				}
 			}
-			free(nv);
 		}
+		free(nv);
 	}
 #endif
 
@@ -2179,6 +2213,7 @@ void nat_setting2(char *lan_if, char *lan_ip, char *logaccept, char *logdrop)	//
 	char *wan_if = "", *wan_ip;
 	char *wanx_if = "", *wanx_ip;
 	int unit;
+	int upnp_unit = 0;
 	char tmp[100], prefix[] = "wanXXXXXXXXXX_";
 	char name[PATH_MAX];
 	int wan_max_unit = WAN_UNIT_MAX;
@@ -2430,7 +2465,13 @@ void nat_setting2(char *lan_if, char *lan_ip, char *logaccept, char *logdrop)	//
 	write_port_forwarding(fp, "game_vts_rulelist", lan_ip, lan_if);
 #endif
 
-	if (is_nat_enabled() && nvram_get_int("upnp_enable"))
+	upnp_unit = wan_primary_ifunit();
+#ifdef RTCONFIG_DUALWAN
+	if (nvram_match("wans_mode", "lb") && !is_phy_connect(upnp_unit))
+		upnp_unit = 1 - upnp_unit;
+#endif
+	snprintf(prefix, sizeof(prefix), "wan%d_", upnp_unit);
+	if (is_nat_enabled() && nvram_get_int(strcat_r(prefix, "upnp_enable", tmp)))
 	{
 		/* call UPNP chain */
 		fprintf(fp, "-A VSERVER -j VUPNP\n");
@@ -2624,14 +2665,15 @@ void nat_setting2(char *lan_if, char *lan_ip, char *logaccept, char *logdrop)	//
 
 #ifdef RTCONFIG_TOR
 	 if(nvram_match("Tor_enable", "1")){
-		nv = strdup(nvram_safe_get("Tor_redir_list"));
-		if (strlen(nv) == 0) {
+		char *nvp;
+		nv = nvp = strdup(nvram_safe_get("Tor_redir_list"));
+		if (nv && strlen(nv) == 0) {
 			fprintf(fp, "-I PREROUTING -i %s -p udp --dport 53 -j REDIRECT --to-ports %s\n", lan_if, nvram_safe_get("Tor_dnsport"));
 			fprintf(fp, "-I PREROUTING -i %s -p udp --dport 123 -j REDIRECT --to-ports 123\n", lan_if); // requires an NTP server
 			fprintf(fp, "-I PREROUTING -i %s -p tcp --syn ! -d %s -j REDIRECT --to-ports %s\n", lan_if, lan_class, nvram_safe_get("Tor_transport"));
 		}
 		else{
-			while ((b = strsep(&nv, "<")) != NULL) {
+			while ((b = strsep(&nvp, "<")) != NULL) {
 				if (strlen(b)==0) continue;
 				memset(addr_new, 0, sizeof(addr_new));
 				addr_type = addr_type_parse(b, addr_new, sizeof(addr_new));
@@ -2651,8 +2693,8 @@ void nat_setting2(char *lan_if, char *lan_ip, char *logaccept, char *logdrop)	//
 					fprintf(fp, "-I PREROUTING -i %s -p tcp --syn ! -d %s -m iprange --src-range %s -j REDIRECT --to-ports %s\n", lan_if, lan_class, addr_new, nvram_safe_get("Tor_transport"));
 				}
 			}
-			free(nv);
 		}
+		free(nv);
 	}
 #endif
 
@@ -2779,11 +2821,13 @@ void redirect_setting(void)
 	add_nat_rule_for_gpon_sfp_module(redirect_fp);
 #endif
 
-	fprintf(redirect_fp,
-		"-A PREROUTING ! -d %s -p tcp --dport 80 -j DNAT --to-destination %s:18017\n"
-		"-A PREROUTING -p udp --dport 53 -j DNAT --to-destination %s:18018\n",
-		lan_class, lan_ipaddr_t,
-		lan_ipaddr_t);
+	if (is_nat_enabled() && nvram_match("x_Setting", "0")) {
+		fprintf(redirect_fp,
+			"-A PREROUTING ! -d %s -p tcp --dport 80 -j DNAT --to-destination %s:18017\n"
+			"-A PREROUTING -p udp --dport 53 -j DNAT --to-destination %s:18018\n",
+			lan_class, lan_ipaddr_t,
+			lan_ipaddr_t);
+	}
 #ifdef RTCONFIG_YANDEXDNS
 	fprintf(redirect_fp,
 		"-I YADNS 1 -p udp -j DNAT --to-destination %s:18018\n", lan_ipaddr_t);
@@ -2867,7 +2911,7 @@ void write_access_restriction(FILE *fp_ipv4, FILE *fp_ipv6)
 					continue;
 			}
 			cnt++;
-			if (!(atoi(accessType) ^ ACCESS_ALL)) {
+			if (!(safe_atoi(accessType) ^ ACCESS_ALL)) {
 #ifdef RTCONFIG_PROTECTION_SERVER
 				fprintf(fp, "-A ACCESS_RESTRICTION -s %s -j RETURN\n", srcip);
 #else
@@ -2875,11 +2919,11 @@ void write_access_restriction(FILE *fp_ipv4, FILE *fp_ipv6)
 #endif
 				continue;
 			}
-				if (atoi(accessType) & ACCESS_WEBUI) {
+				if (safe_atoi(accessType) & ACCESS_WEBUI) {
 					fprintf(fp, "-A ACCESS_RESTRICTION -s %s -p tcp -m multiport --dport %s -j ACCEPT\n", srcip, webports);
 				}
 #ifdef RTCONFIG_SSH
-			if ((atoi(accessType) & ACCESS_SSH) && nvram_get_int("sshd_enable") != 0 ) {
+			if ((safe_atoi(accessType) & ACCESS_SSH) && nvram_get_int("sshd_enable") != 0 ) {
 #ifdef RTCONFIG_PROTECTION_SERVER
 				// TODO: PROTECTION_SERVER support IPv6
 				fprintf(fp, "-A ACCESS_RESTRICTION -s %s -p tcp --dport %d -j %s\n", srcip, nvram_get_int("sshd_port") ? : 22, (fp==fp_ipv6)?"ACCEPT":"RETURN");
@@ -2888,7 +2932,7 @@ void write_access_restriction(FILE *fp_ipv4, FILE *fp_ipv6)
 #endif
 			}
 #endif
-			if ((atoi(accessType) & ACCESS_TELNET) && nvram_get_int("telnetd_enable") == 1) {
+			if ((safe_atoi(accessType) & ACCESS_TELNET) && nvram_get_int("telnetd_enable") == 1) {
 #ifdef RTCONFIG_PROTECTION_SERVER
 				// TODO: PROTECTION_SERVER support IPv6
 				fprintf(fp, "-A ACCESS_RESTRICTION -s %s -p tcp --dport 23 -j %s\n", srcip, (fp==fp_ipv6)?"ACCEPT":"RETURN");
@@ -3138,9 +3182,10 @@ void set_cap_apmode_filter(void)
 	char lan_class[32];
 	int evalRet;
 
-	if((fp = fopen(cap_rules, "w")) == NULL)
-		return;
 	if (sw_mode() == SW_MODE_REPEATER)
+		return;
+
+	if((fp = fopen(cap_rules, "w")) == NULL)
 		return;
 
 	ip2class(nvram_safe_get("lan_ipaddr"), nvram_safe_get("lan_netmask"), lan_class);
@@ -4462,6 +4507,7 @@ TRACE_PT("writing Parental Control\n");
 
 	/* Drop the wrong state, INVALID, packets */
 	fprintf(fp, "-A FORWARD -m state --state INVALID -j %s\n", logdrop);
+
 //#if 0
 #ifdef RTCONFIG_IPV6
 	if (ipv6_enabled()) {
@@ -4567,6 +4613,7 @@ TRACE_PT("writing Parental Control\n");
 					dstiprule[0] = '\0';
 				}
 				portp = portv = strdup(port);
+				normalize_port_list(portv, proto);
 				while (portv && (dstports = strsep(&portp, ",")) != NULL) {
 					if (strcmp(proto, "TCP") == 0 || strcmp(proto, "BOTH") == 0)
 						fprintf(fp_ipv6, "-A FORWARD -m state --state NEW -p tcp -m tcp %s %s --dport %s -j %s\n", srciprule, dstiprule, dstports, logaccept);
@@ -4936,8 +4983,9 @@ TRACE_PT("write wl filter\n");
 	 // for TOR users, block anything that cannot be routed through the TOR network (i.e. UDP and ICMP ping)
 	 // otherwise, it's a leak that could reveal your router's IP address
 	 if(nvram_match("Tor_enable", "1")){
-		nv = strdup(nvram_safe_get("Tor_redir_list"));
-		if (strlen(nv) == 0) {
+		char *nvp;
+		nv = nvp = strdup(nvram_safe_get("Tor_redir_list"));
+		if (nv && strlen(nv) == 0) {
 		fprintf(fp, "-I FORWARD -i %s -j DROP\n", lan_if);
 #ifdef RTCONFIG_IPV6
 		if (fp_ipv6)
@@ -4945,7 +4993,7 @@ TRACE_PT("write wl filter\n");
 #endif
 		}
 		else{
-			while ((b = strsep(&nv, "<")) != NULL) {
+			while ((b = strsep(&nvp, "<")) != NULL) {
 				if (strlen(b)==0) continue;
 				memset(addr_new, 0, sizeof(addr_new));
 				addr_type = addr_type_parse(b, addr_new, sizeof(addr_new));
@@ -4964,8 +5012,8 @@ TRACE_PT("write wl filter\n");
 					fprintf(fp, "-I FORWARD -i %s -m iprange --src-range %s -j DROP\n", lan_if, addr_new);
 				}
 			}
-			free(nv);
 		}
+		free(nv);
 	}
 #endif
 
@@ -6094,6 +6142,7 @@ TRACE_PT("writing Parental Control\n");
 					dstiprule[0] = '\0';
 				}
 				portp = portv = strdup(port);
+				normalize_port_list(portv, proto);
 				while (portv && (dstports = strsep(&portp, ",")) != NULL) {
 					if (strcmp(proto, "TCP") == 0 || strcmp(proto, "BOTH") == 0)
 						fprintf(fp_ipv6, "-A FORWARD -m state --state NEW -p tcp -m tcp %s %s --dport %s -j %s\n",
@@ -6710,7 +6759,7 @@ mangle_setting(char *wan_if, char *wan_ip, char *lan_if, char *lan_ip, char *log
 #ifdef RTCONFIG_AMAS
 	    if(aimesh_re_node() == 0)
 #endif
-		eval("iptables", "-t", "mangle", "-A", "POSTROUTING", "-p", "udp", "--sport", "53", "-j", "QUEUE");
+		eval("iptables", "-t", "mangle", "-A", "POSTROUTING", "-p", "udp", "--sport", "53", "-j", "NFQUEUE", "--queue-num", "0", "--queue-bypass");
 	}
 #endif
 
@@ -6730,7 +6779,7 @@ mangle_setting(char *wan_if, char *wan_ip, char *lan_if, char *lan_ip, char *log
 #ifdef RTCONFIG_AMAS
 	if(aimesh_re_node() == 0)
 #endif
-		eval("ip6tables", "-t", "mangle", "-A", "POSTROUTING", "-p", "udp", "--sport", "53", "-j", "QUEUE");
+                eval("ip6tables", "-t", "mangle", "-A", "POSTROUTING", "-p", "udp", "--sport", "53", "-j", "NFQUEUE", "--queue-num", "0", "--queue-bypass");
 	}
 #endif //RTCONFIG_DNSQUERY_INTERCEPT
 #endif //RTCONFIG_IPV6
@@ -6827,7 +6876,7 @@ mangle_setting(char *wan_if, char *wan_ip, char *lan_if, char *lan_ip, char *log
 		int wan_ttl = 0;
 
 		if (f_read_string("/proc/sys/net/ipv4/ip_default_ttl", value, sizeof(value)) > 0)
-			wan_ttl = atoi(value);
+			wan_ttl = safe_atoi(value);
 		snprintf(value, sizeof(value), "%d", wan_ttl);
 
 		if (wan_ttl > 1) {
@@ -7002,7 +7051,7 @@ mangle_setting2(char *lan_if, char *lan_ip, char *logaccept, char *logdrop)
 #ifdef RTCONFIG_AMAS
 	    if(aimesh_re_node() == 0)
 #endif
-		eval("iptables", "-t", "mangle", "-A", "POSTROUTING", "-p", "udp", "--sport", "53", "-j", "QUEUE");
+                eval("iptables", "-t", "mangle", "-A", "POSTROUTING", "-p", "udp", "--sport", "53", "-j", "NFQUEUE", "--queue-num", "0", "--queue-bypass");
 	}
 #endif
 
@@ -7057,7 +7106,7 @@ mangle_setting2(char *lan_if, char *lan_ip, char *logaccept, char *logdrop)
 #ifdef RTCONFIG_AMAS
 	    if(aimesh_re_node() == 0)
 #endif
-		eval("ip6tables", "-t", "mangle", "-I", "POSTROUTING", "-p", "udp", "--sport", "53", "-j", "QUEUE"); /*first rule*/
+                eval("ip6tables", "-t", "mangle", "-I", "POSTROUTING", "-p", "udp", "--sport", "53", "-j", "NFQUEUE", "--queue-num", "0", "--queue-bypass"); /*first rule*/
 	}
 #endif //RTCONFIG_DNSQUERY_INTERCEPT
 #endif //RTCONFIG_IPV6
@@ -7117,7 +7166,7 @@ mangle_setting2(char *lan_if, char *lan_ip, char *logaccept, char *logdrop)
 		int wan_ttl = 0;
 
 		if (f_read_string("/proc/sys/net/ipv4/ip_default_ttl", value, sizeof(value)) > 0)
-			wan_ttl = atoi(value);
+			wan_ttl = safe_atoi(value);
 		snprintf(value, sizeof(value), "%d", wan_ttl);
 
 		for (unit = WAN_UNIT_FIRST; unit < wan_max_unit; unit++) {
