@@ -1883,6 +1883,10 @@ var goToPage = function(menu, tab, obj){
 
 var orig_NM_table_height;
 function showMenuTree(menuList, menuExclude){
+	if(!Array.isArray(menuList) || !menuExclude ||
+	   !Array.isArray(menuExclude.tabs) || !Array.isArray(menuExclude.menus)){
+		return;
+	}
 	var clickedItem = {menu:2, tab:0};
 
 	var getCode = function(flag){
@@ -1963,6 +1967,11 @@ function showMenuTree(menuList, menuExclude){
 
 		var getTabCode = function(){
 			var tab_code = "", tabCounter = 0;
+			if(clickedItem.menu < 0 ||
+			   !menuList[clickedItem.menu] ||
+			   !Array.isArray(menuList[clickedItem.menu].tab)){
+				return "";
+			}
 			if(dualWAN_support && based_modelid != "BRT-AC828" && current_url.indexOf("Advanced_Modem_Content") == 0){
 				clickedItem.menu = clickedItem_menuWAN;			//show tab group as WAN while dualWAN_support
 			}

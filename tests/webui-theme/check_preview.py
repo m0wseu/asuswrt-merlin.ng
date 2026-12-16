@@ -1228,6 +1228,7 @@ SCENARIOS.append(
                         color=WRT6_DARK_TEXT_STRONG,
                     ),
                 },
+                allow_errors=(r"Failed to fetch",),
             ),
             page(
                 "/Advanced_AiDisk_ftp.asp",

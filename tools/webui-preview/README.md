@@ -61,9 +61,9 @@ and the overlays applied by `release/src/router/www/Makefile`:
 | `rt-ax92u` | RT-AX92U | default |
 | `rt-ax58u_v2` | RT-AX58U_V2 | default |
 
-The default UI profiles use `menuTree_bwdpi_traffic_analyzer.js` (the 3004
-traffic-analyzer menu tree moved over `require/modules/menuTree.js`); the TUF
-profile uses `menuTree_TUF.js` and the `sysdep/FUNCTION/TUF_UI` overlay.
+The default UI profiles use `menuTree.js` (moved over
+`require/modules/menuTree.js` by the build); the TUF profile uses
+`menuTree_TUF.js` and the `sysdep/FUNCTION/TUF_UI` overlay.
 
 The ROG/TUF/TS/UI4/business/proart builds intentionally do not offer the
 Asuswrt 6 themes. Selecting Asuswrt 6 or Asuswrt 6 Black on `tuf-ax5400`
@@ -83,7 +83,7 @@ Add an entry to `profiles.json`:
   "label": "RT-AX82U_V2 (default UI)",
   "model": "RT-AX82U_V2",
   "ui": "default",
-  "menuTree": "menuTree_bwdpi_traffic_analyzer.js",
+  "menuTree": "menuTree.js",
   "bands": ["2g1", "5g1"],
   "overlays": [
     "sysdep/FUNCTION/QIS_V3",
