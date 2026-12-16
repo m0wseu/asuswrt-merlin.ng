@@ -5003,19 +5003,11 @@ Captive_Portal_Above=yllä
 Captive_Portal_Selected_Color=Valittu väri
 Captive_Portal_Local=Paikallinen
 Configuration=Määritys
-<<<<<<< HEAD
-Configuration_dark_mode=Tumma
-Configuration_light_mode=Vaalea
-Configuration_theme=Teema
-Configuration_fancy_theme=Tyylikäs
-Configuration_flat_theme=Litteä
-=======
 Configuration_theme=Theme
 WebUI_theme_legacy=Legacy
 WebUI_theme_wrt6=Asuswrt 6
 WebUI_theme_wrt6_dark=Asuswrt 6 Black
 WebUI_theme_mode_desc=Applies to the web interface after the next page refresh. Available on standard (non-ROG/TUF) builds only.
->>>>>>> 87a2c2fb15 (webui-theme: port Asuswrt 6 theme foundation (#50))
 Continuous_Mode=jatkuva tila
 View_Details=Näytä tiedot
 NetworkMap_Clients=Asiakkaat
