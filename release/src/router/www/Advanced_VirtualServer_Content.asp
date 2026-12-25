@@ -106,7 +106,7 @@ function initial(){
 				eachRuleArray["serviceName"] = serviceName;
 				var sourceIP = (oriNvramCol[5] == undefined) ? "" : oriNvramCol[5];
 				eachRuleArray["sourceIP"] = sourceIP;
-				var externalPort = oriNvramCol[1];
+				var externalPort = validator.normalizePortList(oriNvramCol[1], oriNvramCol[4]);
 				eachRuleArray["externalPort"] = externalPort;
 				var internalIP = oriNvramCol[2];
 				eachRuleArray["internalIP"] = internalIP;
@@ -688,6 +688,8 @@ function saveProfile(_mode, _wanIdx, _rowIdx) {
 		return false;
 	if(!Block_chars(document.getElementById("vts_port_x"), ["<" ,">"]))
 		return false;
+
+	document.getElementById("vts_port_x").value = validator.normalizePortList(document.getElementById("vts_port_x").value, document.getElementById("vts_proto_x").value);
 	if(document.getElementById("vts_proto_x").value == "OTHER") {
 		document.getElementById("vts_lport_x").value = "";
 		if (!validator.numberRange(document.getElementById("vts_port_x"), 1, 255, false))

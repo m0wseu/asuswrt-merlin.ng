@@ -1625,34 +1625,12 @@ var validator = {
 		}	
 	},
 
-	numberRange2: function(obj, mini, maxi){
-		var PortRange = obj.value;
-		var rangere=new RegExp("^([0-9]{1,5})\-([0-9]{1,5})$", "gi");
-
-		if(rangere.test(PortRange)){
-			if(parseInt(RegExp.$1) >= parseInt(RegExp.$2)){
-				alert("<#JS_validport#>");
-				obj.focus();
-				obj.select();
-				return false;
-			}
-			else{
-				if(!this.eachPort(obj, RegExp.$1, mini, maxi) || !this.eachPort(obj, RegExp.$2, mini, maxi)){
-					obj.focus();
-					obj.select();
-					return false;
-				}
-				return true;
-			}
-		}
-		else{
-			if(!this.range(obj, mini, maxi)){
-				obj.focus();
-				obj.select();
-				return false;
-			}
-			return true;
-		}
+	normalizePortList: function(value, protocol){
+		if (value == null)
+			return value;
+		if (protocol == "OTHER")
+			return value;
+		return String(value).replace(/\s+/g, "").replace(/[-~]/g, ":");
 	},
 
 	portList: function(o, v){
