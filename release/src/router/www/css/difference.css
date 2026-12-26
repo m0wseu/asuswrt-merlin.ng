@@ -1,0 +1,6 @@
+/*
+ * TS_UI legacy-brand differences.
+ *
+ * This stylesheet is retained as an explicit TS_UI hook and must remain
+ * present even when a build does not need additional branded overrides.
+ */
