@@ -36,7 +36,7 @@
 #define _dprintf(args...)	while (0) {}
 
 // refer https://mozilla.github.io/server-side-tls/ssl-config-generator/ w/o DES ciphers
-#define SERVER_CIPHERS "ECDHE-ECDSA-CHACHA20-POLY1305:ECDHE-RSA-CHACHA20-POLY1305:ECDHE-ECDSA-AES128-GCM-SHA256:ECDHE-RSA-AES128-GCM-SHA256:ECDHE-ECDSA-AES256-GCM-SHA384:ECDHE-RSA-AES256-GCM-SHA384:DHE-RSA-AES128-GCM-SHA256:DHE-RSA-AES256-GCM-SHA384:ECDHE-ECDSA-AES128-SHA256:ECDHE-RSA-AES128-SHA256:ECDHE-RSA-AES256-SHA384:ECDHE-ECDSA-AES256-SHA384:DHE-RSA-AES128-SHA256:DHE-RSA-AES256-SHA256:AES128-GCM-SHA256:AES256-GCM-SHA384:AES128-SHA256:AES256-SHA256:!DSS"
+#define SERVER_CIPHERS "ECDHE-ECDSA-CHACHA20-POLY1305:ECDHE-RSA-CHACHA20-POLY1305:ECDHE-ECDSA-AES128-GCM-SHA256:ECDHE-RSA-AES128-GCM-SHA256:ECDHE-ECDSA-AES256-GCM-SHA384:ECDHE-RSA-AES256-GCM-SHA384:DHE-RSA-AES128-GCM-SHA256:DHE-RSA-AES256-GCM-SHA384:ECDHE-ECDSA-AES128-SHA256:ECDHE-RSA-AES128-SHA256:ECDHE-RSA-AES256-SHA384:ECDHE-ECDSA-AES256-SHA384:DHE-RSA-AES128-SHA256:DHE-RSA-AES256-SHA256:!DSS"
 
 #if OPENSSL_VERSION_NUMBER >= 0x10100000L
 // use reasonable defaults
@@ -510,7 +510,10 @@ int mssl_init_ex(char *cert, char *priv, char *ciphers)
 				 SSL_OP_NO_SSLv2 | SSL_OP_NO_SSLv3);
 
 	// Setup EC support
-#ifdef NID_X9_62_prime256v1
+#if OPENSSL_VERSION_NUMBER >= 0x30500000L
+	// Use OpenSSL's default groups, which prefer the post-quantum hybrid X25519MLKEM768.
+	// SSL_CTX_set_tmp_ecdh() would restrict us to P-256.
+#elif defined(NID_X9_62_prime256v1)
 	EC_KEY *ecdh = NULL;
 	if ((ecdh = EC_KEY_new_by_curve_name(NID_X9_62_prime256v1)) != NULL) {
 		SSL_CTX_set_tmp_ecdh(ctx, ecdh);
@@ -529,6 +532,14 @@ int mssl_init_ex(char *cert, char *priv, char *ciphers)
 		mssl_cleanup(1);
 		return 0;
 	}
+
+#ifdef SERVER_TLS13_CIPHERSUITES
+	if (server && SSL_CTX_set_ciphersuites(ctx, SERVER_TLS13_CIPHERSUITES) != 1) {
+		_dprintf("%s: SSL_CTX_set_ciphersuites failed\n", __FUNCTION__);
+		mssl_cleanup(1);
+		return 0;
+	}
+#endif
 
 	if (server) {
 		// Disable TLS 1.0 & 1.1

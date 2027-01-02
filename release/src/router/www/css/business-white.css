@@ -1,0 +1,15 @@
+/*
+ * Business/white UI wrapper overrides.
+ *
+ * This stylesheet is loaded by state.js after the shared UI4 dashboard
+ * dependencies.  Keep wrapper layout here so the legacy page remains separate
+ * from the modern theme layer.
+ */
+:root {
+	--wrt-business-ui-ready: 1;
+}
+
+html body #whiteThemeWrapper {
+	display: block;
+	width: 100%;
+}

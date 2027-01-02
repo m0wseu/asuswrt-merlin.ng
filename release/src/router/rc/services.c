@@ -17862,21 +17862,14 @@ retry_wps_enr:
 
 			lock = file_lock(VPNROUTING_LOCK);
 			if (unit == 0) {
-				amvpn_set_wan_routing_rules();
+				amvpn_set_all_routing_rules();
 #ifdef RTCONFIG_WIREGUARD
 				for (i = WG_CLIENT_MAX; i > 0; i--) {
-					amvpn_set_killswitch_rules(VPNDIR_PROTO_WIREGUARD, i, NULL);
-					amvpn_set_routing_rules(i, VPNDIR_PROTO_WIREGUARD);
 					amvpn_clear_exclusive_dns(i, VPNDIR_PROTO_WIREGUARD);
 					wgc_set_exclusive_dns(i);
 				}
-#if defined(RTCONFIG_HND_ROUTER_AX_6756) || defined(RTCONFIG_BCM_502L07P2) || defined(RTCONFIG_HND_ROUTER_AX_675X)
-				amvpn_refresh_wg_bypass_rules();
-#endif
 #endif
 				for (i = OVPN_CLIENT_MAX; i > 0; i--) {
-					amvpn_set_killswitch_rules(VPNDIR_PROTO_OPENVPN, i, NULL);
-					amvpn_set_routing_rules(i, VPNDIR_PROTO_OPENVPN);
 					amvpn_clear_exclusive_dns(i, VPNDIR_PROTO_OPENVPN);
 					ovpn_set_exclusive_dns(i);
 				}
@@ -22600,6 +22593,23 @@ overwrite_fbwifi_ssid(void) {
 #endif
 
 #ifdef RTCONFIG_CFGSYNC
+#ifdef RTCONFIG_AMAS
+static int cfgsync_supports_cap(void)
+{
+	int mode = getAmasSupportMode();
+
+	if (!(mode & AMAS_CAP))
+		return 0;
+
+	/* httpd trusts a cached zero even when cfg_server can run. */
+	if ((mode == AMAS_CAP || mode == (AMAS_CAP | AMAS_RE)) &&
+	    nvram_match("amas_support", "0"))
+		nvram_set_int("amas_support", mode);
+
+	return 1;
+}
+#endif
+
 int start_cfgsync(void)
 {
 
@@ -22621,7 +22631,7 @@ int start_cfgsync(void)
 			/* stop bluetoothd after first time amesh setting(for CAP only, RE will reboot) */
 			if (nvram_match("x_Setting", "1") && pids("bluetoothd")) killall_tk("bluetoothd");
 #endif
-		if (!(getAmasSupportMode() & AMAS_CAP)) {
+		if (!cfgsync_supports_cap()) {
 			_dprintf("not support CAP, don't start cfg_server\n");
 			return 0;
 		}
@@ -22646,7 +22656,7 @@ int start_cfgsync(void)
 #if defined(RTCONFIG_WIFI_SON)
 		if(!nvram_match("wifison_ready", "1"))
 #endif
-		if (!(getAmasSupportMode() & AMAS_CAP)) {
+		if (!cfgsync_supports_cap()) {
 			_dprintf("not support CAP, don't start cfg_server\n");
 			return 0;
 		}

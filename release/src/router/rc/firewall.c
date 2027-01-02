@@ -1423,7 +1423,35 @@ void repeater_filter_setting(int mode){
 #endif
 #endif
 
+/*
+ * iptables --dport only accepts ranges in "start:end" form, and a single
+ * malformed entry can make iptables-restore reject the entire nat table.
+ * Normalize legacy "-" / "~" separators and strip whitespace in place.
+ */
+static void normalize_port_list(char *ports, const char *proto)
+{
+	char *p, *q;
+
+	if (!ports || !proto)
+		return;
+
+	if (strcmp(proto, "TCP") != 0 && strcmp(proto, "UDP") != 0 &&
+			strcmp(proto, "BOTH") != 0)
+		return;
+
+	for (p = q = ports; *p; p++) {
+		if (*p == ' ' || *p == '\t' || *p == '\r' || *p == '\n')
+			continue;
+		if (*p == '-' || *p == '~')
+			*q++ = ':';
+		else
+			*q++ = *p;
+	}
+	*q = '\0';
+}
+
 void write_port_forwarding(FILE *fp, char *config, char *lan_ip, char *lan_if)
+
 {
 	char *proto, *protono, *port, *lport, *srcip, *dstip, *desc;
 	char *nv, *nvp, *b;
@@ -1493,6 +1521,7 @@ void write_port_forwarding(FILE *fp, char *config, char *lan_ip, char *lan_if)
 
 			// Handle port1,port2,port3 format
 			portp = portv = strdup(port);
+			normalize_port_list(portv, proto);
 			while (portv && (c = strsep(&portp, ",")) != NULL) {
 				if (lport && *lport)
 					snprintf(dstips, sizeof(dstips), "--to-destination %s:%s", dstip, lport);
@@ -1572,6 +1601,7 @@ void write_port_forwarding(FILE *fp, char *config, char *lan_ip, char *lan_if)
 
 					// Handle port1,port2,port3 format
 					portp = portv = strdup(port);
+					normalize_port_list(portv, proto);
 					while (portv && (c = strsep(&portp, ",")) != NULL) {
 						if (lport && *lport)
 							snprintf(dstips, sizeof(dstips), "--to-destination %s:%s", dstip, lport);
@@ -1629,6 +1659,7 @@ void write_port_forwarding(FILE *fp, char *config, char *lan_ip, char *lan_if)
 
 				// Handle port1,port2,port3 format
 				portp = portv = strdup(port);
+				normalize_port_list(portv, proto);
 				while (portv && (c = strsep(&portp, ",")) != NULL) {
 					if (lport && *lport)
 						snprintf(dstips, sizeof(dstips), "--to-destination %s:%s", dstip, lport);
@@ -1802,6 +1833,7 @@ void nat_setting(char *wan_if, char *wan_ip, char *wanx_if, char *wanx_ip, char 
 						*ptr = ':';
 					fprintf(fp, "-A MAPE -p %s --dport %s -j RETURN\n", proto, item);
 				}
+				free(nv);
 				fprintf(fp, "-A MAPE -p %s -j DNAT --to-destination %s\n", proto, "169.254.7.7");
 			}
 			fprintf(fp, "-A MAPE -p icmp -j DNAT --to-destination %s\n", "169.254.7.7");
@@ -4394,6 +4426,15 @@ TRACE_PT("writing Parental Control\n");
 		fprintf(fp_ipv6, "-A FORWARD -j OVPNSF\n");
 #endif
 
+#ifdef RTCONFIG_DNSFILTER
+	/* Block DoT before any per-interface accept (guest/VLAN/WGN) can bypass DNS Director. */
+	dnsfilter_dot_rules(fp);
+#ifdef RTCONFIG_IPV6
+	if (ipv6_enabled())
+		dnsfilter6_dot_rules(fp_ipv6);
+#endif
+#endif
+
 	/* Filter out invalid WAN->WAN connections */
 #ifdef RTCONFIG_PORT_BASED_VLAN
 	/* Write forward rule for vlan */
@@ -4577,6 +4618,7 @@ TRACE_PT("writing Parental Control\n");
 					dstiprule[0] = '\0';
 				}
 				portp = portv = strdup(port);
+				normalize_port_list(portv, proto);
 				while (portv && (dstports = strsep(&portp, ",")) != NULL) {
 					if (strcmp(proto, "TCP") == 0 || strcmp(proto, "BOTH") == 0)
 						fprintf(fp_ipv6, "-A FORWARD -m state --state NEW -p tcp -m tcp %s %s --dport %s -j %s\n", srciprule, dstiprule, dstports, logaccept);
@@ -4977,14 +5019,6 @@ TRACE_PT("write wl filter\n");
 			free(nv);
 		}
 	}
-#endif
-
-#ifdef RTCONFIG_DNSFILTER
-	dnsfilter_dot_rules(fp);
-#ifdef RTCONFIG_IPV6
-	if (ipv6_enabled())
-		dnsfilter6_dot_rules(fp_ipv6);
-#endif
 #endif
 
 	// Allow LAN -> X after all (URL/Keyword/Network...) filter.
@@ -5959,6 +5993,15 @@ TRACE_PT("writing Parental Control\n");
 		fprintf(fp_ipv6, "-A FORWARD -j OVPNSF\n");
 #endif
 
+#ifdef RTCONFIG_DNSFILTER
+	/* Block DoT before any per-interface accept (guest/VLAN/WGN) can bypass DNS Director. */
+	dnsfilter_dot_rules(fp);
+#if defined(RTCONFIG_IPV6) && defined(HND_ROUTER)
+	if (ipv6_enabled())
+		dnsfilter6_dot_rules(fp_ipv6);
+#endif
+#endif
+
 	for(unit = WAN_UNIT_FIRST; unit < wan_max_unit; ++unit){
 		if(!is_wan_connect(unit))
 			continue;
@@ -6104,6 +6147,7 @@ TRACE_PT("writing Parental Control\n");
 					dstiprule[0] = '\0';
 				}
 				portp = portv = strdup(port);
+				normalize_port_list(portv, proto);
 				while (portv && (dstports = strsep(&portp, ",")) != NULL) {
 					if (strcmp(proto, "TCP") == 0 || strcmp(proto, "BOTH") == 0)
 						fprintf(fp_ipv6, "-A FORWARD -m state --state NEW -p tcp -m tcp %s %s --dport %s -j %s\n",
@@ -6555,14 +6599,6 @@ TRACE_PT("write wl filter\n");
 	{
 		fprintf(fp, "-I FORWARD -j default_block\n");
 	}
-#endif
-
-#ifdef RTCONFIG_DNSFILTER
-	dnsfilter_dot_rules(fp);
-#if defined(RTCONFIG_IPV6) && defined(HND_ROUTER)
-	if (ipv6_enabled())
-		dnsfilter6_dot_rules(fp_ipv6);
-#endif
 #endif
 
 	// Allow LAN -> X after all (URL/Keyword/Network...) filter.
