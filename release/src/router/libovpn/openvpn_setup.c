@@ -497,10 +497,6 @@ int ovpn_write_server_config(ovpn_sconf_t *sconf, int unit) {
 	// Key and certs
 	fprintf(fp, "ca ca.crt\n");
 
-	if (!strncmp(get_ovpn_key(OVPN_TYPE_SERVER, unit, OVPN_SERVER_DH, buffer2, sizeof(buffer2)), "none", 4))
-		fprintf(fp, "dh none\n");
-	else
-		fprintf(fp, "dh dh.pem\n");
 	fprintf(fp, "cert server.crt\n");
 	fprintf(fp, "key server.key\n");
 
@@ -793,7 +789,6 @@ void ovpn_write_server_keys(ovpn_sconf_t *sconf, int unit) {
 		ovpn_write_key(OVPN_TYPE_SERVER, unit, OVPN_SERVER_EXTRA);
 	}
 
-	ovpn_write_dh(sconf, unit);
 	ovpn_write_static_key(sconf, unit);
 }
 
@@ -1172,49 +1167,6 @@ int ovpn_is_clientcert_valid(int unit) {
 	//logmessage("openvpn", "Valid crt = %d", valid);
 
 	return valid;
-}
-
-
-/* Validate and generate or copy DH */
-void ovpn_write_dh(ovpn_sconf_t *sconf, int unit) {
-	FILE *fp;
-	char buffer[256];
-	char buffer2[8000];
-	int len = 0;
-	DH *dhparams = NULL;
-
-	get_ovpn_key(OVPN_TYPE_SERVER, unit, OVPN_SERVER_DH, buffer2, sizeof(buffer2));
-	if (*buffer2) {
-		if (!strncmp(buffer2, "none", 4)) {
-			len = 2048;	// Don't validate, we don't use it
-		} else {
-			fp = fopen(ovpn_get_runtime_filename(OVPN_TYPE_SERVER, unit, OVPN_SERVER_DH, buffer, sizeof(buffer)), "w+");
-			if (fp) {
-				chmod(buffer, S_IRUSR|S_IWUSR);
-				fprintf(fp, "%s", buffer2);
-				fflush(fp);
-				rewind(fp);
-
-				dhparams = PEM_read_DHparams(fp, NULL, 0, NULL);
-				if (dhparams) {
-#if OPENSSL_VERSION_NUMBER >= 0x10100000L
-					len = DH_bits(dhparams);
-#else
-					len = BN_num_bits(dhparams->p);
-#endif
-					OPENSSL_free(dhparams);
-				}
-				if ((len != 0) && (len < 2048))
-					logmessage("openvpn","WARNING: DH for server %d is too weak (%d bit, must be at least 2048 bit). Using a pre-generated 2048-bit PEM.", unit, len);
-			}
-			fclose(fp);
-		}
-	}
-
-	if (len < 1024) {	// Provide a 2048-bit PEM, from RFC 3526.
-		set_ovpn_key(OVPN_TYPE_SERVER, unit, OVPN_SERVER_DH, NULL, "/etc/ssl/certs/dh2048.pem");
-		ovpn_write_key(OVPN_TYPE_SERVER, unit, OVPN_SERVER_DH);
-	}
 }
 
 
